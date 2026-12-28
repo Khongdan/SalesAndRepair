@@ -116,10 +116,9 @@ if (hasFrontendBuild) {
 
   if (APP_BASE_PATH) {
     app.get('/', (req, res) => res.redirect(302, targetHome));
-    app.get(APP_BASE_PATH, (req, res) => res.redirect(301, targetHome));
     app.get(/^\/Sales?AndRepair(\/.*)?$/i, (req, res) => res.redirect(301, targetHome));
-    app.use(APP_BASE_PATH, express.static(frontendDistDir, { index: 'index.html' }));
-    app.get(`${APP_BASE_PATH}/*`, (req, res, next) => {
+    app.use(APP_BASE_PATH, express.static(frontendDistDir, { index: 'index.html', redirect: false }));
+    app.get([APP_BASE_PATH, `${APP_BASE_PATH}/*`], (req, res, next) => {
       if (req.path.startsWith(`${APP_BASE_PATH}/api/`) || req.path.startsWith(`${APP_BASE_PATH}/uploads/`)) {
         return next();
       }
