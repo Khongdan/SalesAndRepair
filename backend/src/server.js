@@ -28,6 +28,7 @@ const warrantyRoutes = require('./routes/warranty.routes');
 const activityLogRoutes = require('./routes/activityLog.routes');
 const storeSettingsRoutes = require('./routes/storeSettings.routes');
 const uploadRoutes = require('./routes/upload.routes');
+const importRoutes = require('./routes/import.routes');
 const publicRoutes = require('./routes/public.routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const path = require('path');
@@ -94,6 +95,7 @@ app.use('/api/warranty', warrantyRoutes);        // Tra cứu bảo hành (SĐT/
 app.use('/api/activity-logs', activityLogRoutes); // Giai đoạn 8: nhật ký hệ thống (chỉ ADMIN)
 app.use('/api/store-settings', storeSettingsRoutes); // Trang Cài đặt: thông tin cửa hàng (in hóa đơn)
 app.use('/api/uploads', uploadRoutes);          // Upload ảnh sản phẩm, hóa đơn nhập hàng (chọn thư viện hoặc chụp trực tiếp)
+app.use('/api/imports', importRoutes);          // Nhập hàng loạt từ Excel / JSON / CSV (sản phẩm, kho, sửa chữa, bảo hành)
 app.use('/api/public', publicRoutes);            // Trang công khai xem thông tin khi quét mã QR (không cần đăng nhập)
 
 // Các route nghiệp vụ khác sẽ được thêm khi có yêu cầu mới,

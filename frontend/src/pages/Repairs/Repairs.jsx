@@ -4,6 +4,7 @@ import Toast from '../../components/ui/Toast.jsx';
 import StateBanner from '../../components/ui/StateBanner.jsx';
 import WarrantyBadge from '../../components/ui/WarrantyBadge.jsx';
 import ImageUploadField from '../../components/ui/ImageUploadField.jsx';
+import BulkImportModal from '../../components/ui/BulkImportModal.jsx';
 import RepairDetailModal from './RepairDetailModal.jsx';
 import { getAllCustomers } from '../../services/customer.service.js';
 import { getDevicesByCustomer } from '../../services/device.service.js';
@@ -12,6 +13,7 @@ import {
   PlusIcon,
   CameraIcon,
   CheckIcon,
+  UploadIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '../../components/ui/Icons.jsx';
@@ -274,6 +276,7 @@ function Repairs() {
   const pageSize = 10;
 
   const [showCreate, setShowCreate] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [viewingOrderId, setViewingOrderId] = useState(null);
   const [toast, setToast] = useState(null);
   const [pendingDeliveryOrderId, setPendingDeliveryOrderId] = useState(null);
@@ -339,10 +342,16 @@ function Repairs() {
           <h1>Quản lý Sửa chữa</h1>
           <p className="page-subtitle">Tiếp nhận xe, cập nhật tiến độ ngay trên bảng và ghi nhận thanh toán.</p>
         </div>
-        <button type="button" className="btn-amber" onClick={() => setShowCreate(true)}>
-          <PlusIcon size={16} />
-          <span>Tiếp nhận xe</span>
-        </button>
+        <div className="page-header-actions">
+          <button type="button" className="btn-secondary" onClick={() => setShowImport(true)}>
+            <UploadIcon size={16} />
+            <span>Nhập xe Excel / JSON</span>
+          </button>
+          <button type="button" className="btn-amber" onClick={() => setShowCreate(true)}>
+            <PlusIcon size={16} />
+            <span>Tiếp nhận xe</span>
+          </button>
+        </div>
       </div>
 
       <div className="pill-filter-bar" role="tablist" aria-label="Lọc trạng thái sửa chữa">
@@ -454,6 +463,19 @@ function Repairs() {
         <DeliveryWarrantyModal
           onCancel={() => setPendingDeliveryOrderId(null)}
           onConfirm={confirmDelivery}
+        />
+      )}
+
+      {showImport && (
+        <BulkImportModal
+          entity="repairs"
+          title="Nhập danh sách xe sửa chữa từ Excel / JSON"
+          subtitle="Nhập nhanh nhiều phiếu tiếp nhận xe cùng lúc (tự tạo/khớp khách hàng theo SĐT, tạo xe mới và ghi nhận trạng thái + bảo hành nếu có)."
+          onImported={(res) => {
+            setToast({ type: 'success', message: `Đã tiếp nhận ${res.succeeded}/${res.total} phiếu sửa chữa` });
+            loadData();
+          }}
+          onClose={() => setShowImport(false)}
         />
       )}
 

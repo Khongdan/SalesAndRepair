@@ -380,6 +380,31 @@ CREATE TABLE StoreSettings (
 GO
 
 /* =====================================================================
+   10. BẢO HÀNH NHẬP THỦ CÔNG / NHẬP HÀNG LOẠT (EXCEL / JSON)
+   ===================================================================== */
+
+CREATE TABLE ManualWarranties (
+    ManualWarrantyID    INT             IDENTITY(1,1) PRIMARY KEY,
+    WarrantyCode        NVARCHAR(30)    NOT NULL UNIQUE,
+    WarrantyType        NVARCHAR(20)    NOT NULL DEFAULT 'REPAIR',
+    CustomerName        NVARCHAR(150)   NOT NULL,
+    CustomerPhone       NVARCHAR(30)    NULL,
+    ItemName            NVARCHAR(255)   NOT NULL,
+    SerialOrPlate       NVARCHAR(100)   NULL,
+    StartDate           DATETIME2       NOT NULL DEFAULT SYSDATETIME(),
+    WarrantyMonths      INT             NOT NULL DEFAULT 1,
+    WarrantyExpiry      DATETIME2       NOT NULL,
+    Note                NVARCHAR(500)   NULL,
+    CreatedBy           INT             NULL,
+    CreatedAt           DATETIME2       NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+CREATE INDEX IX_ManualWarranties_Phone ON ManualWarranties(CustomerPhone);
+GO
+CREATE INDEX IX_ManualWarranties_Expiry ON ManualWarranties(WarrantyExpiry);
+GO
+
+/* =====================================================================
    GHI CHÚ QUAN HỆ CHÍNH (đối chiếu mục 16 tài liệu dự án)
    =====================================================================
    Customers → RepairOrders → Devices → RepairComponents → Products → InventoryTransactions

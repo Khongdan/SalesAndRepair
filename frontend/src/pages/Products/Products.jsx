@@ -6,6 +6,7 @@ import StateBanner from '../../components/ui/StateBanner.jsx';
 import ImageUploadField from '../../components/ui/ImageUploadField.jsx';
 import QRCodeModal from '../../components/ui/QRCodeModal.jsx';
 import ClickableImage from '../../components/ui/ClickableImage.jsx';
+import BulkImportModal from '../../components/ui/BulkImportModal.jsx';
 import { resolveImageUrl } from '../../utils/imageUrl.js';
 import { getCategories } from '../../services/category.service.js';
 import {
@@ -21,6 +22,7 @@ import {
   EditIcon,
   TrashIcon,
   ImageIcon,
+  UploadIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '../../components/ui/Icons.jsx';
@@ -158,6 +160,7 @@ function Products() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [deletingProduct, setDeletingProduct] = useState(null);
   const [qrProduct, setQrProduct] = useState(null);
+  const [showImport, setShowImport] = useState(false);
   const [toast, setToast] = useState(null);
 
   const loadData = useCallback(async () => {
@@ -236,10 +239,16 @@ function Products() {
             Danh mục dùng chung cho cả bán lẻ và thay thế sửa chữa ({total} mặt hàng).
           </p>
         </div>
-        <button type="button" className="btn-primary" onClick={openCreate}>
-          <PlusIcon size={16} />
-          <span>Thêm sản phẩm</span>
-        </button>
+        <div className="page-header-actions">
+          <button type="button" className="btn-secondary" onClick={() => setShowImport(true)}>
+            <UploadIcon size={16} />
+            <span>Nhập Excel / JSON</span>
+          </button>
+          <button type="button" className="btn-primary" onClick={openCreate}>
+            <PlusIcon size={16} />
+            <span>Thêm sản phẩm</span>
+          </button>
+        </div>
       </div>
 
       <div className="filter-bar">
@@ -375,6 +384,20 @@ function Products() {
           code={qrProduct.ProductCode}
           name={qrProduct.ProductName}
           onClose={() => setQrProduct(null)}
+        />
+      )}
+
+      {showImport && (
+        <BulkImportModal
+          entity="products"
+          title="Nhập hàng loạt sản phẩm"
+          subtitle="Tải file Excel (.xlsx), JSON, CSV hoặc dán trực tiếp bảng hàng hóa. Nếu có Mã SP trùng sẽ tự cập nhật, để trống Mã SP sẽ tự sinh mới."
+          onImported={(res) => {
+            setToast({ type: 'success', message: `Đã nhập ${res.succeeded}/${res.total} sản phẩm thành công` });
+            loadData();
+            getCategories().then(setCategories).catch(() => {});
+          }}
+          onClose={() => setShowImport(false)}
         />
       )}
 

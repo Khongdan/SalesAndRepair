@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import Toast from '../../components/ui/Toast.jsx';
 import StateBanner from '../../components/ui/StateBanner.jsx';
+import BulkImportModal from '../../components/ui/BulkImportModal.jsx';
 import InvoicePhotoPanel from './InvoicePhotoPanel.jsx';
 import { getProducts } from '../../services/product.service.js';
 import {
@@ -15,6 +16,7 @@ import {
   ArrowUpDownIcon,
   CameraIcon,
   HistoryIcon,
+  UploadIcon,
 } from '../../components/ui/Icons.jsx';
 
 const TX_TYPE_LABELS = {
@@ -104,6 +106,7 @@ function StockActionForm({ mode, onSubmit }) {
 
 function Inventory() {
   const [activeTab, setActiveTab] = useState('import');
+  const [showImport, setShowImport] = useState(false);
   const [toast, setToast] = useState(null);
 
   const [transactions, setTransactions] = useState([]);
@@ -162,6 +165,10 @@ function Inventory() {
           <h1>Kho hàng</h1>
           <p className="page-subtitle">Cập nhật nhập/xuất tồn kho, đối chiếu ảnh hóa đơn nhập và theo dõi cảnh báo hết hàng.</p>
         </div>
+        <button type="button" className="btn-primary" onClick={() => setShowImport(true)}>
+          <UploadIcon size={16} />
+          <span>Nhập kho từ Excel / JSON</span>
+        </button>
       </div>
 
       <div className="inventory-grid">
@@ -255,6 +262,21 @@ function Inventory() {
           </table>
         )}
       </div>
+
+      {showImport && (
+        <BulkImportModal
+          entity="inventory"
+          title="Nhập / Xuất / Kiểm kê kho hàng loạt"
+          subtitle="Tải file Excel (.xlsx), JSON, CSV hoặc dán bảng gồm Mã SP (hoặc Tên SP) và Số lượng để cập nhật tồn kho nhanh."
+          defaultMode={activeTab === 'export' || activeTab === 'adjust' ? activeTab : 'import'}
+          onImported={(res) => {
+            setToast({ type: 'success', message: `Đã cập nhật kho cho ${res.succeeded}/${res.total} dòng` });
+            loadTransactions();
+            loadLowStock();
+          }}
+          onClose={() => setShowImport(false)}
+        />
+      )}
 
       {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
     </div>

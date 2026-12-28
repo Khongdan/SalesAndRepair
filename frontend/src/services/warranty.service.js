@@ -1,11 +1,20 @@
 import api from './api.js';
 
-export const searchWarranty = (q) => api.get('/warranty/search', { params: { q } }).then((res) => res.data.data);
+export const listWarranties = (limit = 50) =>
+  api.get('/warranty', { params: { limit } }).then((res) => res.data.data);
 
-export const getExpiringWarranties = (params) => api.get('/warranty/expiring', { params }).then((res) => res.data.data);
+export const searchWarranty = (q) =>
+  api.get('/warranty/search', { params: { q } }).then((res) => res.data.data);
 
-// Xuất CSV danh sách bảo hành sắp hết hạn — dùng axios (có sẵn Authorization header)
-// rồi tự tạo Blob download, giống các báo cáo khác.
+export const createWarranty = (payload) =>
+  api.post('/warranty', payload).then((res) => res.data.data);
+
+export const deleteWarranty = (id) =>
+  api.delete(`/warranty/${id}`).then((res) => res.data);
+
+export const getExpiringWarranties = (params) =>
+  api.get('/warranty/expiring', { params }).then((res) => res.data.data);
+
 export const downloadExpiringWarrantiesCsv = async (params) => {
   const response = await api.get('/warranty/expiring', { params: { ...params, format: 'csv' }, responseType: 'blob' });
   const url = window.URL.createObjectURL(new Blob([response.data]));
