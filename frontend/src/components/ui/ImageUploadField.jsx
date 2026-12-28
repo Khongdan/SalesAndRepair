@@ -1,49 +1,62 @@
-import React, { useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { uploadImage } from '../../services/upload.service.js';
+import { compressImage } from '../../utils/compressImage.js';
 import { resolveImageUrl } from '../../utils/imageUrl.js';
 import CameraCaptureModal from './CameraCaptureModal.jsx';
 import ClickableImage from './ClickableImage.jsx';
+import { FolderIcon, CameraIcon, TrashIcon, ImageIcon } from './Icons.jsx';
 
 const MAX_SIZE_MB = 5;
 
-/**
- * Ô chọn/hiển thị ảnh sản phẩm hoặc linh kiện.
- * - "Chọn từ thư viện": input file bình thường, mở trình duyệt ảnh trên máy.
- * - "Chụp ảnh": mở modal dùng camera trực tiếp qua getUserMedia (xem
- *   CameraCaptureModal.jsx) — trình duyệt sẽ hỏi quyền camera, hoạt động
- *   trên cả máy tính lẫn điện thoại.
- * File được upload lên server ngay khi chọn/chụp xong, sau đó component
- * chỉ giữ URL trả về (không giữ file gốc trong state của form cha).
- *
- * Props:
- *  - value: URL ảnh hiện tại (string) hoặc rỗng
- *  - onChange(url): gọi khi upload xong (url mới) hoặc khi xóa ảnh (url = '')
- *  - target: 'products' | 'components' — quyết định endpoint upload
- *  - label: nhãn hiển thị phía trên
- */
-function ImageUploadField({ value, onChange, target, label = 'Hình ảnh' }) {
+const canUseLiveCamera =
+  typeof window !== 'undefined' && window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
+
+const ImageUploadField = forwardRef(function ImageUploadField({ value, onChange, target, label = 'Hình ảnh' }, ref) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [showCamera, setShowCamera] = useState(false);
+  const [localPreview, setLocalPreview] = useState('');
   const galleryInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
-  const uploadFile = async (file) => {
-    if (!file.type.startsWith('image/')) {
+  const openCamera = () => {
+    if (canUseLiveCamera) setShowCamera(true);
+    else cameraInputRef.current?.click();
+  };
+
+  useImperativeHandle(ref, () => ({ openCamera }));
+
+  useEffect(() => () => { if (localPreview) URL.revokeObjectURL(localPreview); }, [localPreview]);
+
+  const uploadFile = async (originalFile) => {
+    if (!originalFile.type.startsWith('image/')) {
       setError('Vui lòng chọn file ảnh');
-      return;
-    }
-    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-      setError(`Ảnh quá lớn, tối đa ${MAX_SIZE_MB}MB`);
       return;
     }
 
     setError('');
     setUploading(true);
+    const file = await compressImage(originalFile);
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+      setUploading(false);
+      setError(`Ảnh quá lớn, tối đa ${MAX_SIZE_MB}MB`);
+      return;
+    }
+
+    setLocalPreview(URL.createObjectURL(file));
     try {
       const url = await uploadImage(file, target);
       onChange(url);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Tải ảnh lên thất bại, vui lòng thử lại');
+      setLocalPreview('');
+      const status = err?.response?.status;
+      let message = err?.response?.data?.message;
+      if (!message) {
+        if (status === 413) message = 'Ảnh vượt giới hạn dung lượng của máy chủ, hãy thử ảnh nhỏ hơn';
+        else if (!err?.response) message = 'Không gửi được ảnh lên máy chủ (mạng yếu hoặc ảnh quá nặng), vui lòng thử lại';
+        else message = 'Tải ảnh lên thất bại, vui lòng thử lại';
+      }
+      setError(message);
     } finally {
       setUploading(false);
     }
@@ -51,7 +64,7 @@ function ImageUploadField({ value, onChange, target, label = 'Hình ảnh' }) {
 
   const handleGalleryFile = (e) => {
     const file = e.target.files?.[0];
-    e.target.value = ''; // cho phép chọn lại cùng 1 file lần sau
+    e.target.value = '';
     if (file) uploadFile(file);
   };
 
@@ -65,37 +78,39 @@ function ImageUploadField({ value, onChange, target, label = 'Hình ảnh' }) {
       <label className="image-upload-label">{label}</label>
 
       <div className="image-upload-body">
-        {value ? (
-          <ClickableImage src={resolveImageUrl(value)} alt="Ảnh xem trước" className="image-upload-preview" />
+        {value || localPreview ? (
+          <ClickableImage src={value ? resolveImageUrl(value) : localPreview} alt="Ảnh xem trước" className="image-upload-preview" />
         ) : (
-          <div className="image-upload-placeholder">Chưa có ảnh</div>
+          <div className="image-upload-placeholder">
+            <ImageIcon size={22} />
+          </div>
         )}
 
         <div className="image-upload-actions">
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-secondary btn-sm"
             disabled={uploading}
             onClick={() => galleryInputRef.current?.click()}
           >
-            📁 Chọn từ thư viện
+            <FolderIcon size={14} /> Chọn từ thư viện
           </button>
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-secondary btn-sm"
             disabled={uploading}
-            onClick={() => setShowCamera(true)}
+            onClick={openCamera}
           >
-            📷 Chụp ảnh
+            <CameraIcon size={14} /> Chụp ảnh
           </button>
           {value && (
             <button
               type="button"
               className="btn-link btn-link-danger"
               disabled={uploading}
-              onClick={() => onChange('')}
+              onClick={() => { setLocalPreview(''); onChange(''); }}
             >
-              Xóa ảnh
+              <TrashIcon size={14} /> Xóa ảnh
             </button>
           )}
         </div>
@@ -104,7 +119,6 @@ function ImageUploadField({ value, onChange, target, label = 'Hình ảnh' }) {
       {uploading && <div className="image-upload-status">Đang tải ảnh lên...</div>}
       {error && <div className="image-upload-error">{error}</div>}
 
-      {/* Input ẩn: chọn từ thư viện ảnh trên máy */}
       <input
         ref={galleryInputRef}
         type="file"
@@ -113,10 +127,15 @@ function ImageUploadField({ value, onChange, target, label = 'Hình ảnh' }) {
         onChange={handleGalleryFile}
       />
 
-      {/* Modal chụp ảnh trực tiếp — dùng getUserMedia nên sẽ hỏi quyền
-          camera thật sự của trình duyệt, hoạt động trên cả máy tính lẫn
-          điện thoại (không như thuộc tính HTML "capture" chỉ có tác dụng
-          trên điện thoại). */}
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        style={{ display: 'none' }}
+        onChange={handleGalleryFile}
+      />
+
       {showCamera && (
         <CameraCaptureModal
           onCapture={handleCameraCapture}
@@ -125,6 +144,6 @@ function ImageUploadField({ value, onChange, target, label = 'Hình ảnh' }) {
       )}
     </div>
   );
-}
+});
 
 export default ImageUploadField;

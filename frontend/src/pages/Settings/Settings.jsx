@@ -11,10 +11,16 @@ import { getCategories, createCategory, updateCategory, deleteCategory } from '.
 import {
   getRepairServices, createRepairService, updateRepairService, deleteRepairService,
 } from '../../services/serviceCatalog.service.js';
+import {
+  LockIcon,
+  StoreIcon,
+  TagIcon,
+  RepairsIcon,
+  PlusIcon,
+  EditIcon,
+  TrashIcon,
+} from '../../components/ui/Icons.jsx';
 
-/* ------------------------------------------------------------------ */
-/* Tab 1: Đổi mật khẩu cá nhân                                          */
-/* ------------------------------------------------------------------ */
 function ChangePasswordTab() {
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -42,8 +48,8 @@ function ChangePasswordTab() {
 
   return (
     <div className="panel">
-      <h2>Đổi mật khẩu</h2>
-      <form className="entity-form" style={{ maxWidth: 360 }} onSubmit={handleSubmit}>
+      <h2><LockIcon size={17} /> Đổi mật khẩu cá nhân</h2>
+      <form className="entity-form" style={{ maxWidth: 420 }} onSubmit={handleSubmit}>
         <label>
           Mật khẩu hiện tại *
           <input type="password" value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} required />
@@ -58,7 +64,7 @@ function ChangePasswordTab() {
         </label>
         <div className="form-actions">
           <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Đang lưu...' : 'Đổi mật khẩu'}
+            {submitting ? 'Đang lưu...' : 'Cập nhật mật khẩu'}
           </button>
         </div>
       </form>
@@ -67,9 +73,6 @@ function ChangePasswordTab() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Tab 2: Thông tin cửa hàng (in hóa đơn)                               */
-/* ------------------------------------------------------------------ */
 function StoreInfoTab({ isAdmin }) {
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -110,13 +113,13 @@ function StoreInfoTab({ isAdmin }) {
 
   return (
     <div className="panel">
-      <h2>Thông tin cửa hàng</h2>
-      <p style={{ fontSize: 12, color: 'var(--color-muted)' }}>
-        Thông tin này sẽ hiển thị trên hóa đơn bán hàng và phiếu sửa chữa khi in.
+      <h2><StoreIcon size={17} /> Thông tin cửa hàng</h2>
+      <p style={{ fontSize: 13, color: 'var(--color-muted)', marginTop: -8, marginBottom: 18 }}>
+        Thông tin này sẽ hiển thị trên hóa đơn bán hàng và phiếu sửa chữa khi in khổ A6.
       </p>
       {loading && <StateBanner type="loading" />}
       {!loading && form && (
-        <form className="entity-form" style={{ maxWidth: 480 }} onSubmit={handleSubmit}>
+        <form className="entity-form" style={{ maxWidth: 560 }} onSubmit={handleSubmit}>
           <label>
             Tên cửa hàng *
             <input value={form.storeName} onChange={handleChange('storeName')} required disabled={!isAdmin} />
@@ -146,11 +149,9 @@ function StoreInfoTab({ isAdmin }) {
             </label>
           </div>
 
-          <h3 style={{ marginTop: 20 }}>QR chuyển khoản trên hóa đơn</h3>
-          <p style={{ fontSize: 12, color: 'var(--color-muted)', marginTop: 0 }}>
-            Tải lên ảnh mã QR nhận tiền THẬT của cửa hàng (chụp màn hình hoặc lưu ảnh từ mục
-            "Nhận tiền / Mã QR của tôi" trong app ngân hàng/MoMo) — hệ thống sẽ in đúng ảnh này lên
-            hóa đơn/phiếu khi còn nợ, không qua bất kỳ dịch vụ dựng QR nào khác nên luôn chính xác.
+          <h3 className="order-section-title" style={{ marginTop: 12 }}>QR chuyển khoản trên hóa đơn</h3>
+          <p style={{ fontSize: 12.5, color: 'var(--color-muted)', margin: 0 }}>
+            Tải lên ảnh mã QR nhận tiền thật của cửa hàng từ app ngân hàng / MoMo — hệ thống sẽ in đúng ảnh này lên hóa đơn khi còn nợ.
           </p>
           {isAdmin ? (
             <ImageUploadField
@@ -161,34 +162,30 @@ function StoreInfoTab({ isAdmin }) {
             />
           ) : (
             form.paymentQrImageUrl && (
-              <img src={resolveImageUrl(form.paymentQrImageUrl)} alt="QR nhận thanh toán" style={{ width: 140, borderRadius: 8 }} />
+              <img src={resolveImageUrl(form.paymentQrImageUrl)} alt="QR nhận thanh toán" style={{ width: 150, borderRadius: 10, background: '#fff', padding: 6 }} />
             )
           )}
 
-          <details style={{ marginTop: 14 }}>
-            <summary style={{ cursor: 'pointer', fontSize: 13, color: 'var(--color-muted)' }}>
-              Chưa có sẵn ảnh QR? Điền thông tin bên dưới để hệ thống tự dựng QR (nâng cao)
+          <details style={{ marginTop: 10, padding: '12px 14px', borderRadius: 10, border: '1px solid var(--color-border)', background: 'var(--color-bg-subtle)' }}>
+            <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--color-text-secondary)' }}>
+              Tự dựng mã VietQR động (tùy chọn nâng cao khi chưa có ảnh QR)
             </summary>
-            <p style={{ fontSize: 12, color: 'var(--color-muted)' }}>
-              Chỉ dùng khi CHƯA tải ảnh QR ở trên — điền đủ 2 mục đầu để hệ thống tự dựng mã QR qua
-              dịch vụ VietQR công khai. Cách này cần đúng mã BIN ngân hàng nên dễ sai/lỗi hơn ảnh tải
-              lên trực tiếp; nếu đã có ảnh QR ở trên thì bỏ trống phần này cũng được, hệ thống luôn ưu
-              tiên dùng ảnh đã tải lên.
-            </p>
-            <div className="form-row">
+            <div className="entity-form" style={{ marginTop: 12 }}>
+              <div className="form-row">
+                <label>
+                  Mã ngân hàng (BIN VietQR)
+                  <input className="mono" value={form.paymentQrBankBin} onChange={handleChange('paymentQrBankBin')} placeholder="VD: 970436 (Vietcombank)" disabled={!isAdmin} />
+                </label>
+                <label>
+                  Số tài khoản nhận tiền
+                  <input className="mono" value={form.paymentQrAccountNumber} onChange={handleChange('paymentQrAccountNumber')} placeholder="VD: 0912345678" disabled={!isAdmin} />
+                </label>
+              </div>
               <label>
-                Mã ngân hàng (BIN VietQR)
-                <input value={form.paymentQrBankBin} onChange={handleChange('paymentQrBankBin')} placeholder="VD: 970436 (Vietcombank), hoặc mã MoMo" disabled={!isAdmin} />
-              </label>
-              <label>
-                Số tài khoản / Số điện thoại nhận tiền
-                <input value={form.paymentQrAccountNumber} onChange={handleChange('paymentQrAccountNumber')} placeholder="VD: 0912345678" disabled={!isAdmin} />
+                Tên chủ tài khoản (không dấu)
+                <input value={form.paymentQrAccountName} onChange={handleChange('paymentQrAccountName')} placeholder="VD: NGUYEN VAN A" disabled={!isAdmin} />
               </label>
             </div>
-            <label>
-              Tên chủ tài khoản (không dấu, tùy chọn)
-              <input value={form.paymentQrAccountName} onChange={handleChange('paymentQrAccountName')} placeholder="VD: NGUYEN VAN A" disabled={!isAdmin} />
-            </label>
           </details>
 
           {isAdmin ? (
@@ -198,8 +195,8 @@ function StoreInfoTab({ isAdmin }) {
               </button>
             </div>
           ) : (
-            <p style={{ fontSize: 12, color: 'var(--color-muted)' }}>
-              Chỉ ADMIN được sửa thông tin cửa hàng.
+            <p style={{ fontSize: 12.5, color: 'var(--color-muted)' }}>
+              Chỉ tài khoản ADMIN mới có quyền chỉnh sửa thông tin cửa hàng.
             </p>
           )}
         </form>
@@ -209,9 +206,6 @@ function StoreInfoTab({ isAdmin }) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Tab 3: Quản lý danh mục sản phẩm (Categories)                        */
-/* ------------------------------------------------------------------ */
 function CategoriesTab() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -262,9 +256,11 @@ function CategoriesTab() {
 
   return (
     <div className="panel">
-      <div className="page-header" style={{ marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>Danh mục sản phẩm</h2>
-        <button className="btn-secondary" onClick={openCreate}>+ Thêm danh mục</button>
+      <div className="panel-header">
+        <h2><TagIcon size={17} /> Danh mục sản phẩm</h2>
+        <button type="button" className="btn-primary btn-sm" onClick={openCreate}>
+          <PlusIcon size={15} /> Thêm danh mục
+        </button>
       </div>
       {loading && <StateBanner type="loading" />}
       {!loading && categories.length === 0 && <StateBanner type="empty" />}
@@ -274,11 +270,15 @@ function CategoriesTab() {
           <tbody>
             {categories.map((c) => (
               <tr key={c.CategoryID}>
-                <td>{c.CategoryName}</td>
+                <td><strong>{c.CategoryName}</strong></td>
                 <td>{c.Description || '—'}</td>
                 <td className="table-actions">
-                  <button className="btn-link" onClick={() => openEdit(c)}>Sửa</button>
-                  <button className="btn-link btn-link-danger" onClick={() => setDeleting(c)}>Xóa</button>
+                  <button type="button" className="btn-link" onClick={() => openEdit(c)}>
+                    <EditIcon size={14} /> Sửa
+                  </button>
+                  <button type="button" className="btn-link btn-link-danger" onClick={() => setDeleting(c)}>
+                    <TrashIcon size={14} /> Xóa
+                  </button>
                 </td>
               </tr>
             ))}
@@ -318,9 +318,6 @@ function CategoriesTab() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Tab 4: Quản lý bảng giá công sửa chữa (RepairServices)               */
-/* ------------------------------------------------------------------ */
 function RepairServicesTab() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -371,24 +368,30 @@ function RepairServicesTab() {
 
   return (
     <div className="panel">
-      <div className="page-header" style={{ marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>Bảng giá công sửa chữa</h2>
-        <button className="btn-secondary" onClick={openCreate}>+ Thêm dịch vụ</button>
+      <div className="panel-header">
+        <h2><RepairsIcon size={17} /> Bảng giá công sửa chữa</h2>
+        <button type="button" className="btn-primary btn-sm" onClick={openCreate}>
+          <PlusIcon size={15} /> Thêm dịch vụ
+        </button>
       </div>
       {loading && <StateBanner type="loading" />}
       {!loading && services.length === 0 && <StateBanner type="empty" />}
       {!loading && services.length > 0 && (
         <table className="data-table">
-          <thead><tr><th>Tên dịch vụ</th><th>Giá mặc định</th><th>Mô tả</th><th></th></tr></thead>
+          <thead><tr><th>Tên dịch vụ</th><th className="num">Giá mặc định</th><th>Mô tả</th><th></th></tr></thead>
           <tbody>
             {services.map((s) => (
               <tr key={s.RepairServiceID}>
-                <td>{s.ServiceName}</td>
-                <td>{Number(s.DefaultPrice).toLocaleString('vi-VN')} đ</td>
+                <td><strong>{s.ServiceName}</strong></td>
+                <td className="num"><strong>{Number(s.DefaultPrice).toLocaleString('vi-VN')} đ</strong></td>
                 <td>{s.Description || '—'}</td>
                 <td className="table-actions">
-                  <button className="btn-link" onClick={() => openEdit(s)}>Sửa</button>
-                  <button className="btn-link btn-link-danger" onClick={() => setDeleting(s)}>Xóa</button>
+                  <button type="button" className="btn-link" onClick={() => openEdit(s)}>
+                    <EditIcon size={14} /> Sửa
+                  </button>
+                  <button type="button" className="btn-link btn-link-danger" onClick={() => setDeleting(s)}>
+                    <TrashIcon size={14} /> Xóa
+                  </button>
                 </td>
               </tr>
             ))}
@@ -404,7 +407,7 @@ function RepairServicesTab() {
               <input value={form.serviceName} onChange={(e) => setForm((p) => ({ ...p, serviceName: e.target.value }))} required />
             </label>
             <label>
-              Giá mặc định
+              Giá mặc định (đ)
               <input type="number" min="0" value={form.defaultPrice} onChange={(e) => setForm((p) => ({ ...p, defaultPrice: e.target.value }))} />
             </label>
             <label>
@@ -432,14 +435,11 @@ function RepairServicesTab() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Container: Cài đặt                                                   */
-/* ------------------------------------------------------------------ */
 const TABS = [
-  { key: 'password', label: 'Đổi mật khẩu' },
-  { key: 'store', label: 'Thông tin cửa hàng' },
-  { key: 'categories', label: 'Danh mục sản phẩm' },
-  { key: 'services', label: 'Bảng giá sửa chữa' },
+  { key: 'password', label: 'Đổi mật khẩu', icon: LockIcon },
+  { key: 'store', label: 'Thông tin cửa hàng', icon: StoreIcon },
+  { key: 'categories', label: 'Danh mục sản phẩm', icon: TagIcon },
+  { key: 'services', label: 'Bảng giá sửa chữa', icon: RepairsIcon },
 ];
 
 function Settings() {
@@ -447,21 +447,27 @@ function Settings() {
   const currentUser = getCurrentUser();
   const isAdmin = currentUser?.roleName === 'ADMIN';
 
-  // Chỉ ADMIN mới quản lý được danh mục/dịch vụ — role khác chỉ thấy tab Đổi mật khẩu + xem thông tin cửa hàng.
   const visibleTabs = TABS.filter((t) => isAdmin || t.key === 'password' || t.key === 'store');
 
   return (
     <div>
       <div className="page-header">
-        <h1>Cài đặt</h1>
+        <div>
+          <h1>Cài đặt hệ thống</h1>
+          <p className="page-subtitle">Cấu hình tài khoản, thông tin in hóa đơn, mã QR chuyển khoản và danh mục giá.</p>
+        </div>
       </div>
 
       <div className="tabs" style={{ marginBottom: 20 }}>
-        {visibleTabs.map((t) => (
-          <button key={t.key} className={activeTab === t.key ? 'tab-active' : ''} onClick={() => setActiveTab(t.key)}>
-            {t.label}
-          </button>
-        ))}
+        {visibleTabs.map((t) => {
+          const Icon = t.icon;
+          return (
+            <button key={t.key} type="button" className={activeTab === t.key ? 'tab-active' : ''} onClick={() => setActiveTab(t.key)}>
+              <Icon size={15} />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {activeTab === 'password' && <ChangePasswordTab />}

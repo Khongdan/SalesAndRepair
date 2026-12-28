@@ -4,8 +4,21 @@ import Toast from '../../components/ui/Toast.jsx';
 import StateBanner from '../../components/ui/StateBanner.jsx';
 import { getUsers, createUser, updateUser } from '../../services/user.service.js';
 import { getRoles } from '../../services/role.service.js';
+import {
+  PlusIcon,
+  EditIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '../../components/ui/Icons.jsx';
 
 const EMPTY_FORM = { username: '', password: '', fullName: '', email: '', phone: '', roleId: '', status: 'ACTIVE' };
+
+function getInitials(name) {
+  if (!name) return 'ND';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 function UserForm({ initial, roles, onSubmit, onCancel, isEdit }) {
   const [form, setForm] = useState(initial);
@@ -21,7 +34,7 @@ function UserForm({ initial, roles, onSubmit, onCancel, isEdit }) {
       <div className="form-row">
         <label>
           Username *
-          <input value={form.username} onChange={handleChange('username')} required disabled={isEdit} />
+          <input className="mono" value={form.username} onChange={handleChange('username')} required disabled={isEdit} />
         </label>
         {!isEdit && (
           <label>
@@ -64,7 +77,7 @@ function UserForm({ initial, roles, onSubmit, onCancel, isEdit }) {
       </div>
       <div className="form-actions">
         <button type="button" className="btn-secondary" onClick={onCancel}>Hủy</button>
-        <button type="submit" className="btn-primary">Lưu</button>
+        <button type="submit" className="btn-primary">Lưu tài khoản</button>
       </div>
     </form>
   );
@@ -127,8 +140,14 @@ function Users() {
   return (
     <div>
       <div className="page-header">
-        <h1>Người dùng</h1>
-        <button className="btn-primary" onClick={openCreate}>+ Thêm người dùng</button>
+        <div>
+          <h1>Người dùng</h1>
+          <p className="page-subtitle">Quản lý tài khoản nhân viên bán hàng, kỹ thuật và quyền quản trị ({total} tài khoản).</p>
+        </div>
+        <button type="button" className="btn-primary" onClick={openCreate}>
+          <PlusIcon size={16} />
+          <span>Thêm người dùng</span>
+        </button>
       </div>
 
       {loading && <StateBanner type="loading" />}
@@ -137,30 +156,51 @@ function Users() {
 
       {!loading && !error && users.length > 0 && (
         <>
-          <table className="data-table">
-            <thead>
-              <tr><th>Username</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.UserID}>
-                  <td>{u.Username}</td>
-                  <td>{u.FullName}</td>
-                  <td>{u.Email || '—'}</td>
-                  <td>{u.RoleName}</td>
-                  <td><span className={`badge badge-${u.Status}`}>{u.Status === 'ACTIVE' ? 'Hoạt động' : 'Vô hiệu hóa'}</span></td>
-                  <td className="table-actions">
-                    <button className="btn-link" onClick={() => openEdit(u)}>Sửa</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr><th>Username</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr>
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.UserID}>
+                    <td><span className="code-pill">{u.Username}</span></td>
+                    <td>
+                      <div className="customer-cell">
+                        <span className="user-avatar user-avatar-sm">{getInitials(u.FullName)}</span>
+                        <strong>{u.FullName}</strong>
+                      </div>
+                    </td>
+                    <td>{u.Email || '—'}</td>
+                    <td>
+                      <span className={`badge ${u.RoleName === 'ADMIN' ? 'badge-warning' : 'badge-info'}`}>
+                        {u.RoleName}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge badge-dot badge-${u.Status}`}>
+                        {u.Status === 'ACTIVE' ? 'Hoạt động' : 'Vô hiệu hóa'}
+                      </span>
+                    </td>
+                    <td className="table-actions">
+                      <button type="button" className="btn-link" onClick={() => openEdit(u)}>
+                        <EditIcon size={14} /> Sửa
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <div className="pagination">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>‹ Trước</button>
-            <span>Trang {page}/{totalPages}</span>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Sau ›</button>
+            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <ChevronLeftIcon size={15} /> Trước
+            </button>
+            <span>Trang {page} / {totalPages}</span>
+            <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              Sau <ChevronRightIcon size={15} />
+            </button>
           </div>
         </>
       )}
