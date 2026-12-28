@@ -79,58 +79,77 @@
   --chart-tooltip-border: #2B3B50;
 }
 
-/* ---------- Theme: Light (Precision Alabaster) ---------- */
+/* ---------- Theme: Light (Soft Slate Studio — dịu mắt, giảm chói) ---------- */
 :root[data-theme='light'] {
-  --color-bg: #F4F6F9;
-  --color-bg-subtle: #EDF1F6;
-  --color-surface: #FFFFFF;
-  --color-surface-2: #F1F5F9;
-  --color-surface-hover: #E8EEF5;
-  --color-border: #DCE4EE;
-  --color-border-strong: #CBD5E1;
+  --color-bg: #DCE1E8;
+  --color-bg-subtle: #D4DBE4;
+  --color-surface: #E8ECF2;
+  --color-surface-2: #DFE5ED;
+  --color-surface-hover: #D3DBE6;
+  --color-border: #C3CCD9;
+  --color-border-strong: #AAB6C7;
 
-  --color-text: #0F172A;
+  --color-text: #182230;
   --color-text-secondary: #334155;
-  --color-muted: #5B6B80;
+  --color-muted: #526277;
 
-  --color-primary: #0D9488;
-  --color-primary-hover: #0F766E;
-  --color-primary-fg: #FFFFFF;
-  --color-primary-soft: rgba(13, 148, 136, 0.10);
-  --color-primary-border: rgba(13, 148, 136, 0.28);
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-primary-fg: #F8FAFC;
+  --color-primary-soft: rgba(15, 118, 110, 0.13);
+  --color-primary-border: rgba(15, 118, 110, 0.34);
 
-  --color-accent: #D97706;
-  --color-accent-hover: #B45309;
-  --color-accent-soft: rgba(217, 119, 6, 0.10);
-  --color-accent-border: rgba(217, 119, 6, 0.28);
+  --color-accent: #B45309;
+  --color-accent-hover: #92400E;
+  --color-accent-soft: rgba(180, 83, 9, 0.13);
+  --color-accent-border: rgba(180, 83, 9, 0.34);
 
-  --color-success: #059669;
-  --color-success-soft: rgba(5, 150, 105, 0.10);
-  --color-success-border: rgba(5, 150, 105, 0.28);
+  --color-success: #047857;
+  --color-success-soft: rgba(4, 120, 87, 0.12);
+  --color-success-border: rgba(4, 120, 87, 0.32);
 
-  --color-warning: #B45309;
-  --color-warning-soft: rgba(217, 119, 6, 0.11);
-  --color-warning-border: rgba(217, 119, 6, 0.28);
+  --color-warning: #9A3412;
+  --color-warning-soft: rgba(180, 83, 9, 0.13);
+  --color-warning-border: rgba(180, 83, 9, 0.32);
 
-  --color-danger: #DC2626;
+  --color-danger: #B91C1C;
   --color-danger-solid: #DC2626;
-  --color-danger-soft: rgba(220, 38, 38, 0.09);
-  --color-danger-border: rgba(220, 38, 38, 0.26);
+  --color-danger-soft: rgba(185, 28, 28, 0.11);
+  --color-danger-border: rgba(185, 28, 28, 0.30);
 
-  --color-info: #0284C7;
-  --color-info-soft: rgba(2, 132, 199, 0.10);
-  --color-info-border: rgba(2, 132, 199, 0.26);
+  --color-info: #0369A1;
+  --color-info-soft: rgba(3, 105, 161, 0.12);
+  --color-info-border: rgba(3, 105, 161, 0.30);
 
-  --color-overlay: rgba(15, 23, 42, 0.45);
-  --color-shadow: rgba(15, 23, 42, 0.12);
-  --color-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
-  --color-shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
-  --color-header-bg: rgba(244, 246, 249, 0.85);
+  --color-overlay: rgba(15, 23, 42, 0.50);
+  --color-shadow: rgba(15, 23, 42, 0.14);
+  --color-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.05);
+  --color-shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+  --color-header-bg: rgba(220, 225, 232, 0.88);
 
-  --chart-grid: #E2E8F0;
-  --chart-axis: #5B6B80;
-  --chart-tooltip-bg: #FFFFFF;
-  --chart-tooltip-border: #CBD5E1;
+  --chart-grid: #C3CCD9;
+  --chart-axis: #475569;
+  --chart-tooltip-bg: #E8ECF2;
+  --chart-tooltip-border: #AAB6C7;
+}
+
+/* Giảm chói cho ô nhập liệu ở giao diện sáng */
+:root[data-theme='light'] .entity-form input,
+:root[data-theme='light'] .entity-form select,
+:root[data-theme='light'] .entity-form textarea,
+:root[data-theme='light'] .filter-bar input,
+:root[data-theme='light'] .filter-bar select,
+:root[data-theme='light'] .pos-search {
+  background: #F0F3F7;
+}
+
+:root[data-theme='light'] .entity-form input:focus,
+:root[data-theme='light'] .entity-form select:focus,
+:root[data-theme='light'] .entity-form textarea:focus,
+:root[data-theme='light'] .filter-bar input:focus,
+:root[data-theme='light'] .filter-bar select:focus,
+:root[data-theme='light'] .pos-search:focus {
+  background: #F5F7FA;
 }
 
 /* ---------- Base & Reset ---------- */

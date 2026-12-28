@@ -48,14 +48,14 @@ function RevenueSection({ dateRange }) {
 
   const chartData = revenue?.sales.map((d) => ({ period: d.Period, revenue: Number(d.Revenue) })) || [];
   const isLight = theme === 'light';
-  const gridColor = isLight ? '#E2E8F0' : '#1F2B3B';
-  const axisColor = isLight ? '#5B6B80' : '#8A99AE';
-  const primaryColor = isLight ? '#0D9488' : '#14B8A6';
+  const gridColor = isLight ? '#C3CCD9' : '#1F2B3B';
+  const axisColor = isLight ? '#475569' : '#8A99AE';
+  const primaryColor = isLight ? '#0F766E' : '#14B8A6';
   const tooltipStyle = {
-    background: isLight ? '#FFFFFF' : '#121821',
-    border: `1px solid ${isLight ? '#CBD5E1' : '#2B3B50'}`,
+    background: isLight ? '#E8ECF2' : '#121821',
+    border: `1px solid ${isLight ? '#AAB6C7' : '#2B3B50'}`,
     borderRadius: 10,
-    color: isLight ? '#0F172A' : '#EEF2F7',
+    color: isLight ? '#182230' : '#EEF2F7',
     fontSize: 13,
   };
 

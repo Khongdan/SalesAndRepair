@@ -19,7 +19,7 @@ export function ThemeProvider({ children }) {
 
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#F4F6F9' : '#0B0F14');
+      meta.setAttribute('content', theme === 'light' ? '#DCE1E8' : '#0B0F14');
     }
   }, [theme]);
 
