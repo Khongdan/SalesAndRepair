@@ -1,29 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import Modal from './Modal.jsx';
+import { PrinterIcon, DownloadIcon } from './Icons.jsx';
 
-/**
- * Modal hiển thị mã QR cho 1 sản phẩm/linh kiện. Mã QR mã hoá đường dẫn tới
- * trang công khai (không cần đăng nhập) hiển thị thông tin món hàng đó —
- * người bán dán mã này lên sản phẩm/xe, khách chỉ cần dùng camera điện
- * thoại quét là mở được trang thông tin ngay.
- *
- * QUAN TRỌNG: đường dẫn QR dùng `window.location.origin` (domain hiện tại
- * trình duyệt đang chạy) thay vì domain viết cứng — để mã QR luôn trỏ đúng
- * dù ứng dụng đang chạy ở localhost, IP mạng LAN hay domain thật khi đã
- * triển khai thực tế.
- *
- * Props:
- *  - itemType: 'products' | 'components' — quyết định đường dẫn trang công khai
- *  - code: mã sản phẩm/linh kiện (vd: SP001, LK001)
- *  - name: tên hiển thị trong modal
- */
 function QRCodeModal({ itemType, code, name, onClose }) {
   const canvasRef = useRef(null);
   const [publicUrl, setPublicUrl] = useState('');
 
   useEffect(() => {
-    const url = `${window.location.origin}/scan/${itemType}/${encodeURIComponent(code)}`;
+    const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+    const url = `${window.location.origin}${basePath}/scan/${itemType}/${encodeURIComponent(code)}`;
     setPublicUrl(url);
     if (canvasRef.current) {
       QRCode.toCanvas(canvasRef.current, url, { width: 240, margin: 2 }, () => {});
@@ -60,17 +46,25 @@ function QRCodeModal({ itemType, code, name, onClose }) {
   };
 
   return (
-    <Modal title={`Mã QR — ${name || code}`} onClose={onClose} width={380}>
+    <Modal title={`Mã QR — ${name || code}`} onClose={onClose} width={400}>
       <div className="qr-code-box">
-        <canvas ref={canvasRef} />
-        <div className="qr-code-meta">{publicUrl}</div>
-        <p style={{ fontSize: 13, color: 'var(--color-muted)' }}>
+        <div className="qr-canvas-frame">
+          <canvas ref={canvasRef} />
+        </div>
+        <div className="qr-code-meta mono">{publicUrl}</div>
+        <p className="qr-code-hint">
           Dán mã này lên sản phẩm/xe — khách chỉ cần mở camera điện thoại quét là xem
           được thông tin sản phẩm, không cần cài thêm ứng dụng nào.
         </p>
-        <div className="form-actions">
-          <button type="button" className="btn-secondary" onClick={handlePrint}>🖨️ In</button>
-          <button type="button" className="btn-primary" onClick={handleDownload}>⬇️ Tải ảnh QR</button>
+        <div className="form-actions" style={{ width: '100%', justifyContent: 'center' }}>
+          <button type="button" className="btn-secondary" onClick={handlePrint}>
+            <PrinterIcon size={15} />
+            <span>In mã QR</span>
+          </button>
+          <button type="button" className="btn-primary" onClick={handleDownload}>
+            <DownloadIcon size={15} />
+            <span>Tải ảnh QR</span>
+          </button>
         </div>
       </div>
     </Modal>

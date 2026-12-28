@@ -1,11 +1,6 @@
 import React from 'react';
+import { AlertTriangleIcon } from './ui/Icons.jsx';
 
-/**
- * Error Boundary cấp cao nhất — bắt lỗi render không mong muốn ở bất kỳ
- * component con nào, hiển thị Error state thân thiện thay vì màn hình trắng.
- * Đây là lưới an toàn cuối cùng; lỗi API vẫn được từng trang tự xử lý bằng
- * StateBanner type="error" như thường lệ.
- */
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -22,16 +17,23 @@ class ErrorBoundary extends React.Component {
 
   handleReload = () => {
     this.setState({ hasError: false });
-    window.location.href = '/';
+    window.location.href = import.meta.env.BASE_URL || '/';
   };
 
   render() {
     if (this.state.hasError) {
       return (
         <div className="error-boundary">
-          <h1>Đã có lỗi xảy ra</h1>
-          <p>Ứng dụng gặp sự cố không mong muốn. Vui lòng thử tải lại trang.</p>
-          <button className="btn-primary" onClick={this.handleReload}>Về trang chủ</button>
+          <div className="error-boundary-card">
+            <div className="error-boundary-icon">
+              <AlertTriangleIcon size={28} />
+            </div>
+            <h1>Đã có lỗi xảy ra</h1>
+            <p>Ứng dụng gặp sự cố không mong muốn. Vui lòng thử tải lại trang.</p>
+            <button type="button" className="btn-primary" onClick={this.handleReload}>
+              Về trang chủ
+            </button>
+          </div>
         </div>
       );
     }
