@@ -11,8 +11,24 @@ import {
   updateCustomer,
   deleteCustomer,
 } from '../../services/customer.service.js';
+import {
+  PlusIcon,
+  SearchIcon,
+  HistoryIcon,
+  EditIcon,
+  TrashIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '../../components/ui/Icons.jsx';
 
 const EMPTY_FORM = { fullName: '', phone: '', email: '', address: '', note: '' };
+
+function getInitials(name) {
+  if (!name) return 'KH';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 function CustomerForm({ initial, onSubmit, onCancel }) {
   const [form, setForm] = useState(initial);
@@ -49,7 +65,7 @@ function CustomerForm({ initial, onSubmit, onCancel }) {
       </label>
       <div className="form-actions">
         <button type="button" className="btn-secondary" onClick={onCancel}>Hủy</button>
-        <button type="submit" className="btn-primary">Lưu</button>
+        <button type="submit" className="btn-primary">Lưu thông tin</button>
       </div>
     </form>
   );
@@ -64,29 +80,46 @@ function CustomerHistory({ customer, onClose }) {
   }, [customer.CustomerID]);
 
   return (
-    <Modal title={`Lịch sử khách hàng — ${customer.FullName}`} onClose={onClose} width={640}>
+    <Modal title={`Lịch sử khách hàng — ${customer.FullName}`} onClose={onClose} width={720}>
       {loading && <StateBanner type="loading" />}
       {!loading && history && (
         <>
-          <p>Tổng chi tiêu: <strong>{Number(history.totalSpent).toLocaleString('vi-VN')} đ</strong></p>
+          <div className="customer-total-banner">
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-muted)' }}>Tổng chi tiêu tích lũy</div>
+              <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 2 }}>
+                {history.purchases.length} đơn mua hàng · {history.repairs.length} phiếu sửa chữa
+              </div>
+            </div>
+            <strong>{Number(history.totalSpent).toLocaleString('vi-VN')} đ</strong>
+          </div>
 
-          <h3>Lịch sử mua hàng</h3>
+          <h3 className="order-section-title" style={{ marginTop: 0 }}>
+            Lịch sử mua hàng <span className="order-count">{history.purchases.length}</span>
+          </h3>
           {history.purchases.length === 0 ? (
             <StateBanner type="empty" message="Chưa có đơn mua hàng" />
           ) : (
             <table className="data-table">
-              <thead><tr><th>Mã đơn</th><th>Ngày</th><th>Thành tiền</th><th>Trạng thái</th><th>Còn nợ</th><th>Bảo hành</th></tr></thead>
+              <thead><tr><th>Mã đơn</th><th>Ngày</th><th className="num">Thành tiền</th><th>Thanh toán</th><th>Bảo hành</th></tr></thead>
               <tbody>
                 {history.purchases.map((p) => {
                   const remaining = Number(p.FinalAmount) - Number(p.PaidAmount || 0);
                   return (
                     <tr key={p.SalesOrderID}>
-                      <td>{p.SalesOrderCode}</td>
+                      <td><span className="code-pill">{p.SalesOrderCode}</span></td>
                       <td>{new Date(p.OrderDate).toLocaleDateString('vi-VN')}</td>
-                      <td>{Number(p.FinalAmount).toLocaleString('vi-VN')} đ</td>
-                      <td>{p.Status}</td>
-                      <td>{remaining > 0 ? <span className="badge badge-warranty-EXPIRED">{remaining.toLocaleString('vi-VN')} đ</span> : <span className="badge badge-warranty-ACTIVE">Đã trả đủ</span>}</td>
-                      <td>{p.WarrantyExpiry ? <WarrantyBadge warrantyMonths={1} warrantyExpiry={p.WarrantyExpiry} /> : <span className="badge badge-warranty-NONE">Không bảo hành</span>}</td>
+                      <td className="num"><strong>{Number(p.FinalAmount).toLocaleString('vi-VN')} đ</strong></td>
+                      <td>
+                        {remaining > 0
+                          ? <span className="badge badge-dot badge-danger">Nợ {remaining.toLocaleString('vi-VN')} đ</span>
+                          : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
+                      </td>
+                      <td>
+                        {p.WarrantyExpiry
+                          ? <WarrantyBadge warrantyMonths={1} warrantyExpiry={p.WarrantyExpiry} />
+                          : <span className="badge badge-dot badge-warranty-NONE">Không bảo hành</span>}
+                      </td>
                     </tr>
                   );
                 })}
@@ -94,22 +127,28 @@ function CustomerHistory({ customer, onClose }) {
             </table>
           )}
 
-          <h3 style={{ marginTop: 20 }}>Lịch sử sửa chữa</h3>
+          <h3 className="order-section-title">
+            Lịch sử sửa chữa <span className="order-count">{history.repairs.length}</span>
+          </h3>
           {history.repairs.length === 0 ? (
             <StateBanner type="empty" message="Chưa có phiếu sửa chữa" />
           ) : (
             <table className="data-table">
-              <thead><tr><th>Mã phiếu</th><th>Xe</th><th>Ngày nhận</th><th>Trạng thái</th><th>Còn nợ</th><th>Bảo hành</th></tr></thead>
+              <thead><tr><th>Mã phiếu</th><th>Xe</th><th>Ngày nhận</th><th>Trạng thái</th><th>Thanh toán</th><th>Bảo hành</th></tr></thead>
               <tbody>
                 {history.repairs.map((r) => {
                   const remaining = Number(r.TotalCost || 0) - Number(r.PaidAmount || 0);
                   return (
                     <tr key={r.RepairOrderID}>
-                      <td>{r.RepairOrderCode}</td>
-                      <td>{r.Brand} {r.Model}</td>
+                      <td><span className="code-pill">{r.RepairOrderCode}</span></td>
+                      <td>{[r.Brand, r.Model].filter(Boolean).join(' ') || '—'}</td>
                       <td>{new Date(r.ReceivedDate).toLocaleDateString('vi-VN')}</td>
-                      <td>{r.Status}</td>
-                      <td>{remaining > 0 ? <span className="badge badge-warranty-EXPIRED">{remaining.toLocaleString('vi-VN')} đ</span> : <span className="badge badge-warranty-ACTIVE">Đã trả đủ</span>}</td>
+                      <td><span className="badge badge-dot badge-info">{r.Status}</span></td>
+                      <td>
+                        {remaining > 0
+                          ? <span className="badge badge-dot badge-danger">Nợ {remaining.toLocaleString('vi-VN')} đ</span>
+                          : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
+                      </td>
                       <td><WarrantyBadge warrantyMonths={r.WarrantyMonths} warrantyExpiry={r.WarrantyExpiry} /></td>
                     </tr>
                   );
@@ -190,16 +229,25 @@ function Customers() {
   return (
     <div>
       <div className="page-header">
-        <h1>Khách hàng</h1>
-        <button className="btn-primary" onClick={openCreate}>+ Thêm khách hàng</button>
+        <div>
+          <h1>Khách hàng</h1>
+          <p className="page-subtitle">Quản lý danh bạ khách hàng, công nợ và tra cứu lịch sử mua/sửa ({total} khách hàng).</p>
+        </div>
+        <button type="button" className="btn-primary" onClick={openCreate}>
+          <PlusIcon size={16} />
+          <span>Thêm khách hàng</span>
+        </button>
       </div>
 
       <div className="filter-bar">
-        <input
-          placeholder="Tìm theo tên, SĐT hoặc mã khách hàng..."
-          value={search}
-          onChange={(e) => { setPage(1); setSearch(e.target.value); }}
-        />
+        <div className="search-input-wrap">
+          <SearchIcon size={16} />
+          <input
+            placeholder="Tìm theo tên, SĐT hoặc mã khách hàng..."
+            value={search}
+            onChange={(e) => { setPage(1); setSearch(e.target.value); }}
+          />
+        </div>
       </div>
 
       {loading && <StateBanner type="loading" />}
@@ -208,31 +256,48 @@ function Customers() {
 
       {!loading && !error && customers.length > 0 && (
         <>
-          <table className="data-table">
-            <thead>
-              <tr><th>Mã KH</th><th>Họ tên</th><th>SĐT</th><th>Email</th><th></th></tr>
-            </thead>
-            <tbody>
-              {customers.map((c) => (
-                <tr key={c.CustomerID}>
-                  <td>{c.CustomerCode}</td>
-                  <td>{c.FullName}</td>
-                  <td>{c.Phone || '—'}</td>
-                  <td>{c.Email || '—'}</td>
-                  <td className="table-actions">
-                    <button className="btn-link" onClick={() => setHistoryCustomer(c)}>Lịch sử</button>
-                    <button className="btn-link" onClick={() => openEdit(c)}>Sửa</button>
-                    <button className="btn-link btn-link-danger" onClick={() => setDeletingCustomer(c)}>Xóa</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr><th>Mã KH</th><th>Khách hàng</th><th>Số điện thoại</th><th>Email</th><th></th></tr>
+              </thead>
+              <tbody>
+                {customers.map((c) => (
+                  <tr key={c.CustomerID}>
+                    <td><span className="code-pill">{c.CustomerCode}</span></td>
+                    <td>
+                      <div className="customer-cell">
+                        <span className="user-avatar user-avatar-sm">{getInitials(c.FullName)}</span>
+                        <strong>{c.FullName}</strong>
+                      </div>
+                    </td>
+                    <td className="mono">{c.Phone || '—'}</td>
+                    <td>{c.Email || '—'}</td>
+                    <td className="table-actions">
+                      <button type="button" className="btn-link" onClick={() => setHistoryCustomer(c)}>
+                        <HistoryIcon size={14} /> Lịch sử
+                      </button>
+                      <button type="button" className="btn-link" onClick={() => openEdit(c)}>
+                        <EditIcon size={14} /> Sửa
+                      </button>
+                      <button type="button" className="btn-link btn-link-danger" onClick={() => setDeletingCustomer(c)}>
+                        <TrashIcon size={14} /> Xóa
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <div className="pagination">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>‹ Trước</button>
-            <span>Trang {page}/{totalPages}</span>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Sau ›</button>
+            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <ChevronLeftIcon size={15} /> Trước
+            </button>
+            <span>Trang {page} / {totalPages}</span>
+            <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              Sau <ChevronRightIcon size={15} />
+            </button>
           </div>
         </>
       )}

@@ -10,19 +10,31 @@ import {
   getTransactions,
   getLowStockSummary,
 } from '../../services/inventory.service.js';
+import {
+  AlertTriangleIcon,
+  ArrowUpDownIcon,
+  CameraIcon,
+  HistoryIcon,
+} from '../../components/ui/Icons.jsx';
 
 const TX_TYPE_LABELS = {
   IMPORT: 'Nhập kho',
   EXPORT: 'Xuất kho',
   ADJUST: 'Điều chỉnh',
   SALE: 'Bán hàng',
-  REPAIR_USE: 'Dùng cho sửa chữa',
+  REPAIR_USE: 'Dùng sửa chữa',
   REPAIR_RETURN: 'Hoàn kho sửa chữa',
 };
 
-// Form dùng chung cho 3 thao tác: Nhập kho / Xuất kho / Điều chỉnh tồn kho.
-// Chỉ còn 1 danh mục "Sản phẩm" duy nhất (đã gộp Linh kiện vào) nên không
-// cần chọn Loại nữa như trước.
+const TX_TYPE_TONES = {
+  IMPORT: 'badge-success',
+  REPAIR_RETURN: 'badge-success',
+  EXPORT: 'badge-warning',
+  REPAIR_USE: 'badge-warning',
+  ADJUST: 'badge-info',
+  SALE: 'badge-primary',
+};
+
 function StockActionForm({ mode, onSubmit }) {
   const itemType = 'PRODUCT';
   const [items, setItems] = useState([]);
@@ -60,7 +72,7 @@ function StockActionForm({ mode, onSubmit }) {
         <label>
           Sản phẩm *
           <select value={itemId} onChange={(e) => setItemId(e.target.value)} required disabled={loadingItems}>
-            <option value="">{loadingItems ? 'Đang tải...' : '-- Chọn --'}</option>
+            <option value="">{loadingItems ? 'Đang tải...' : '-- Chọn sản phẩm --'}</option>
             {items.map((it) => (
               <option key={it.ProductID} value={it.ProductID}>{it.ProductCode} — {it.ProductName} (tồn: {it.Quantity})</option>
             ))}
@@ -74,12 +86,12 @@ function StockActionForm({ mode, onSubmit }) {
         </label>
         <label>
           Lý do
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="vd: Kiểm kê định kỳ" />
+          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="VD: Nhập hàng đợt mới / Kiểm kê định kỳ" />
         </label>
       </div>
       <label>
         Ghi chú
-        <input value={note} onChange={(e) => setNote(e.target.value)} />
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ghi chú thêm nếu có..." />
       </label>
       <div className="form-actions">
         <button type="submit" className="btn-primary">
@@ -146,16 +158,27 @@ function Inventory() {
   return (
     <div>
       <div className="page-header">
-        <h1>Kho hàng</h1>
+        <div>
+          <h1>Kho hàng</h1>
+          <p className="page-subtitle">Cập nhật nhập/xuất tồn kho, đối chiếu ảnh hóa đơn nhập và theo dõi cảnh báo hết hàng.</p>
+        </div>
       </div>
 
       <div className="inventory-grid">
         <div className="panel">
-          <div className="tabs">
-            <button className={activeTab === 'import' ? 'tab-active' : ''} onClick={() => setActiveTab('import')}>Nhập kho</button>
-            <button className={activeTab === 'export' ? 'tab-active' : ''} onClick={() => setActiveTab('export')}>Xuất kho</button>
-            <button className={activeTab === 'adjust' ? 'tab-active' : ''} onClick={() => setActiveTab('adjust')}>Kiểm kê / Điều chỉnh</button>
-            <button className={activeTab === 'invoice-photos' ? 'tab-active' : ''} onClick={() => setActiveTab('invoice-photos')}>Đối chiếu hàng nhập</button>
+          <div className="tabs" role="tablist">
+            <button type="button" className={activeTab === 'import' ? 'tab-active' : ''} onClick={() => setActiveTab('import')}>
+              <ArrowUpDownIcon size={15} /> Nhập kho
+            </button>
+            <button type="button" className={activeTab === 'export' ? 'tab-active' : ''} onClick={() => setActiveTab('export')}>
+              Xuất kho
+            </button>
+            <button type="button" className={activeTab === 'adjust' ? 'tab-active' : ''} onClick={() => setActiveTab('adjust')}>
+              Kiểm kê / Điều chỉnh
+            </button>
+            <button type="button" className={activeTab === 'invoice-photos' ? 'tab-active' : ''} onClick={() => setActiveTab('invoice-photos')}>
+              <CameraIcon size={15} /> Đối chiếu hóa đơn
+            </button>
           </div>
           {activeTab === 'invoice-photos'
             ? <InvoicePhotoPanel onToast={setToast} />
@@ -163,25 +186,39 @@ function Inventory() {
         </div>
 
         <div className="panel">
-          <h2>Cảnh báo tồn kho thấp</h2>
+          <div className="panel-header">
+            <h2><AlertTriangleIcon size={17} /> Cảnh báo tồn kho thấp</h2>
+            <span className="order-count">{lowStock.length}</span>
+          </div>
           {lowStockLoading && <StateBanner type="loading" />}
-          {!lowStockLoading && lowStock.length === 0 && <StateBanner type="empty" message="Không có hàng sắp hết" />}
+          {!lowStockLoading && lowStock.length === 0 && <StateBanner type="empty" message="Tất cả sản phẩm đều đủ tồn kho an toàn" />}
           {!lowStockLoading && lowStock.length > 0 && (
             <ul className="low-stock-list">
-              {lowStock.map((item) => (
-                <li key={`${item.ItemType}-${item.ItemID}`}>
-                  <span className="badge badge-warning">SP</span>
-                  {item.Code} — {item.Name}
-                  <strong> ({item.Quantity}/{item.MinStock})</strong>
-                </li>
-              ))}
+              {lowStock.map((item) => {
+                const ratio = item.MinStock > 0 ? Math.min(100, Math.round((item.Quantity / item.MinStock) * 100)) : 0;
+                return (
+                  <li key={`${item.ItemType}-${item.ItemID}`}>
+                    <div className="low-stock-item-top">
+                      <span className="code-pill">{item.Code}</span>
+                      <span>{item.Name}</span>
+                      <strong>{item.Quantity} / {item.MinStock}</strong>
+                    </div>
+                    <div className="stock-meter">
+                      <div className={`stock-meter-fill ${item.Quantity === 0 ? 'critical' : ''}`} style={{ width: `${Math.max(4, ratio)}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 24 }}>
-        <h2>Lịch sử giao dịch kho gần đây</h2>
+      <div className="panel" style={{ marginTop: 22 }}>
+        <div className="panel-header">
+          <h2><HistoryIcon size={17} /> Lịch sử giao dịch kho gần đây</h2>
+          <span className="order-count">{transactions.length}</span>
+        </div>
         {txLoading && <StateBanner type="loading" />}
         {!txLoading && txError && <StateBanner type="error" message={txError} />}
         {!txLoading && !txError && transactions.length === 0 && <StateBanner type="empty" />}
@@ -192,7 +229,7 @@ function Inventory() {
                 <th>Mã GD</th>
                 <th>Loại GD</th>
                 <th>Đối tượng</th>
-                <th>Số lượng</th>
+                <th className="num">Số lượng</th>
                 <th>Người thực hiện</th>
                 <th>Thời gian</th>
                 <th>Lý do</th>
@@ -201,10 +238,14 @@ function Inventory() {
             <tbody>
               {transactions.map((tx) => (
                 <tr key={tx.TransactionID}>
-                  <td>{tx.TransactionCode}</td>
-                  <td>{TX_TYPE_LABELS[tx.TransactionType] || tx.TransactionType}</td>
-                  <td>Sản phẩm #{tx.ItemID}</td>
-                  <td>{tx.Quantity}</td>
+                  <td><span className="code-pill">{tx.TransactionCode}</span></td>
+                  <td>
+                    <span className={`badge badge-dot ${TX_TYPE_TONES[tx.TransactionType] || 'badge-neutral'}`}>
+                      {TX_TYPE_LABELS[tx.TransactionType] || tx.TransactionType}
+                    </span>
+                  </td>
+                  <td>Sản phẩm <span className="mono">#{tx.ItemID}</span></td>
+                  <td className="num"><strong>{tx.Quantity}</strong></td>
                   <td>{tx.PerformedByName}</td>
                   <td>{new Date(tx.TransactionDate).toLocaleString('vi-VN')}</td>
                   <td>{tx.Reason || '—'}</td>

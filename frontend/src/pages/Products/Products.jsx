@@ -14,9 +14,23 @@ import {
   updateProduct,
   deleteProduct,
 } from '../../services/product.service.js';
+import {
+  PlusIcon,
+  SearchIcon,
+  QrIcon,
+  EditIcon,
+  TrashIcon,
+  ImageIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '../../components/ui/Icons.jsx';
 
-// Lưu ý: KHÔNG có productCode trong form nữa — mã sản phẩm do hệ thống tự
-// sinh (SP001, SP002...) khi tạo mới, người dùng không tự nhập.
+const STATUS_LABELS = {
+  ACTIVE: 'Đang bán',
+  INACTIVE: 'Tạm ẩn',
+  DISCONTINUED: 'Ngừng bán',
+};
+
 const EMPTY_FORM = {
   productName: '',
   categoryId: '',
@@ -36,8 +50,7 @@ function ProductForm({ initial, categories, onSubmit, onCancel, isEdit }) {
   const [form, setForm] = useState(initial);
 
   const handleChange = (field) => (e) => {
-    const value = e.target.type === 'number' ? e.target.value : e.target.value;
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
   const handleSubmit = (e) => {
@@ -50,7 +63,7 @@ function ProductForm({ initial, categories, onSubmit, onCancel, isEdit }) {
       {isEdit && (
         <label>
           Mã sản phẩm
-          <input value={form.productCode} disabled />
+          <input className="mono" value={form.productCode} disabled />
         </label>
       )}
       <label>
@@ -87,16 +100,16 @@ function ProductForm({ initial, categories, onSubmit, onCancel, isEdit }) {
         </label>
         <label>
           Model / Dòng xe phù hợp
-          <input placeholder="VD: Wave, Air Blade, Universal (dùng chung)..." value={form.model} onChange={handleChange('model')} />
+          <input placeholder="VD: Wave, Air Blade, Universal..." value={form.model} onChange={handleChange('model')} />
         </label>
       </div>
       <div className="form-row">
         <label>
-          Giá nhập
+          Giá nhập (đ)
           <input type="number" min="0" value={form.importPrice} onChange={handleChange('importPrice')} />
         </label>
         <label>
-          Giá bán
+          Giá bán (đ)
           <input type="number" min="0" value={form.salePrice} onChange={handleChange('salePrice')} />
         </label>
       </div>
@@ -218,20 +231,26 @@ function Products() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Sản phẩm</h1>
-          <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--color-muted)' }}>
-            Danh sách dùng chung cho cả hàng bán và linh kiện sửa chữa — bán hàng và sửa chữa đều lấy từ đây.
+          <h1>Sản phẩm &amp; Linh kiện</h1>
+          <p className="page-subtitle">
+            Danh mục dùng chung cho cả bán lẻ và thay thế sửa chữa ({total} mặt hàng).
           </p>
         </div>
-        <button className="btn-primary" onClick={openCreate}>+ Thêm sản phẩm</button>
+        <button type="button" className="btn-primary" onClick={openCreate}>
+          <PlusIcon size={16} />
+          <span>Thêm sản phẩm</span>
+        </button>
       </div>
 
       <div className="filter-bar">
-        <input
-          placeholder="Tìm theo tên hoặc mã sản phẩm..."
-          value={search}
-          onChange={(e) => { setPage(1); setSearch(e.target.value); }}
-        />
+        <div className="search-input-wrap">
+          <SearchIcon size={16} />
+          <input
+            placeholder="Tìm theo tên hoặc mã sản phẩm..."
+            value={search}
+            onChange={(e) => { setPage(1); setSearch(e.target.value); }}
+          />
+        </div>
         <select value={categoryFilter} onChange={(e) => { setPage(1); setCategoryFilter(e.target.value); }}>
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => (
@@ -246,53 +265,78 @@ function Products() {
 
       {!loading && !error && products.length > 0 && (
         <>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th></th>
-                <th>Mã SP</th>
-                <th>Tên sản phẩm</th>
-                <th>Danh mục</th>
-                <th>Giá bán</th>
-                <th>Tồn kho</th>
-                <th>Trạng thái</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((p) => (
-                <tr key={p.ProductID}>
-                  <td>
-                    {p.ImageURL
-                      ? <ClickableImage src={resolveImageUrl(p.ImageURL)} alt={p.ProductName} className="product-thumb" />
-                      : <span className="image-upload-placeholder" style={{ width: 36, height: 36, fontSize: 9 }}>—</span>}
-                  </td>
-                  <td>{p.ProductCode}</td>
-                  <td>{p.ProductName}</td>
-                  <td>{p.CategoryName || '—'}</td>
-                  <td>{Number(p.SalePrice).toLocaleString('vi-VN')} đ</td>
-                  <td className={p.Quantity <= p.MinStock ? 'low-stock' : ''}>{p.Quantity}</td>
-                  <td><span className={`badge badge-${p.Status}`}>{p.Status}</span></td>
-                  <td className="table-actions">
-                    <button className="btn-link" onClick={() => setQrProduct(p)}>Mã QR</button>
-                    <button className="btn-link" onClick={() => openEdit(p)}>Sửa</button>
-                    <button className="btn-link btn-link-danger" onClick={() => setDeletingProduct(p)}>Xóa</button>
-                  </td>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 56 }}>Ảnh</th>
+                  <th>Mã SP</th>
+                  <th>Tên sản phẩm</th>
+                  <th>Danh mục</th>
+                  <th className="num">Giá bán</th>
+                  <th className="num">Tồn kho</th>
+                  <th>Trạng thái</th>
+                  <th></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {products.map((p) => (
+                  <tr key={p.ProductID}>
+                    <td>
+                      {p.ImageURL
+                        ? <ClickableImage src={resolveImageUrl(p.ImageURL)} alt={p.ProductName} className="product-thumb" />
+                        : <span className="product-thumb-empty"><ImageIcon size={16} /></span>}
+                    </td>
+                    <td><span className="code-pill">{p.ProductCode}</span></td>
+                    <td>
+                      <strong>{p.ProductName}</strong>
+                      {(p.Brand || p.Model) && (
+                        <div className="order-item-code" style={{ fontFamily: 'var(--font-sans)' }}>
+                          {[p.Brand, p.Model].filter(Boolean).join(' · ')}
+                        </div>
+                      )}
+                    </td>
+                    <td>{p.CategoryName || '—'}</td>
+                    <td className="num"><strong>{Number(p.SalePrice).toLocaleString('vi-VN')} đ</strong></td>
+                    <td className={`num ${p.Quantity <= p.MinStock ? 'low-stock' : ''}`}>
+                      {p.Quantity} <span style={{ color: 'var(--color-muted)', fontWeight: 400 }}>{p.Unit}</span>
+                    </td>
+                    <td>
+                      <span className={`badge badge-dot badge-${p.Status}`}>
+                        {STATUS_LABELS[p.Status] || p.Status}
+                      </span>
+                    </td>
+                    <td className="table-actions">
+                      <button type="button" className="btn-link" onClick={() => setQrProduct(p)}>
+                        <QrIcon size={14} /> QR
+                      </button>
+                      <button type="button" className="btn-link" onClick={() => openEdit(p)}>
+                        <EditIcon size={14} /> Sửa
+                      </button>
+                      <button type="button" className="btn-link btn-link-danger" onClick={() => setDeletingProduct(p)}>
+                        <TrashIcon size={14} /> Xóa
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <div className="pagination">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>‹ Trước</button>
-            <span>Trang {page}/{totalPages}</span>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Sau ›</button>
+            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <ChevronLeftIcon size={15} /> Trước
+            </button>
+            <span>Trang {page} / {totalPages}</span>
+            <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              Sau <ChevronRightIcon size={15} />
+            </button>
           </div>
         </>
       )}
 
       {showForm && (
-        <Modal title={editingProduct ? 'Sửa sản phẩm' : 'Thêm sản phẩm'} onClose={() => setShowForm(false)} width={560}>
+        <Modal title={editingProduct ? 'Sửa sản phẩm' : 'Thêm sản phẩm'} onClose={() => setShowForm(false)} width={580}>
           <ProductForm
             initial={editingProduct ? {
               productCode: editingProduct.ProductCode,
