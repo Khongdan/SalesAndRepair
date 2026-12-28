@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+backend/.env
+frontend/.env
+**/node_modules
+frontend/dist
+design-system
+README.md
+scripts
+*.backup-*
+*.log

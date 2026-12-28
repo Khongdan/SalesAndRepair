@@ -1,0 +1,115 @@
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sales-repair-sqlserver
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+      MSSQL_PID: "Developer"
+
+    ports:
+      - "127.0.0.1:1433:1433"
+
+    volumes:
+      - salesrepair_mssql_data:/var/opt/mssql
+
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" >/dev/null 2>&1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sales-repair-db-init
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+
+    volumes:
+      - ./database:/database:ro
+
+    entrypoint:
+      - /bin/bash
+      - /database/init-db.sh
+
+    restart: "no"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_BASE_PATH: /shop/
+        VITE_API_BASE_URL: /shop/api
+
+    image: sales-repair-app:latest
+    container_name: sales-repair-app
+
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+    environment:
+      DATABASE_SERVER: sqlserver
+      DATABASE_NAME: SalesRepairDB
+      DATABASE_USER: sa
+      DATABASE_PASSWORD: "${MSSQL_SA_PASSWORD}"
+      DATABASE_PORT: "1433"
+      DATABASE_ENCRYPT: "false"
+      DATABASE_TRUST_SERVER_CERT: "true"
+
+      PORT: "5000"
+      NODE_ENV: production
+      APP_BASE_PATH: /shop
+      DEFAULT_USER_ID: "1"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS}"
+
+    ports:
+      - "127.0.0.1:5173:5000"
+
+    volumes:
+      - salesrepair_uploads:/app/public/uploads
+
+    restart: unless-stopped
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+volumes:
+
+  salesrepair_mssql_data:
+    name: salesrepair_mssql_data
+
+  salesrepair_uploads:
+    name: salesrepair_uploads
