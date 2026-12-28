@@ -125,6 +125,7 @@ if (hasFrontendBuild) {
       return res.sendFile(frontendIndexFile);
     });
   } else {
+    app.get(/^\/(shop|Sales?AndRepair)(\/.*)?$/i, (req, res) => res.redirect(301, '/'));
     app.use(express.static(frontendDistDir, { index: 'index.html' }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
