@@ -4,7 +4,6 @@ import StateBanner from '../../components/ui/StateBanner.jsx';
 import Toast from '../../components/ui/Toast.jsx';
 import WarrantyBadge from '../../components/ui/WarrantyBadge.jsx';
 import { useTheme } from '../../contexts/ThemeContext.jsx';
-import { getCurrentUser } from '../../services/auth.service.js';
 import {
   getRevenueReport,
   getProfitReport,
@@ -442,9 +441,6 @@ function Reports() {
   const [exportToast, setExportToast] = useState(null);
   const dateRange = { startDate: startDate || undefined, endDate: endDate || undefined };
 
-  const currentUser = getCurrentUser();
-  const isAdmin = currentUser?.roleName === 'ADMIN';
-
   const handleExportXlsx = async () => {
     setExportingXlsx(true);
     try {
@@ -475,9 +471,7 @@ function Reports() {
           <button type="button" className={section === 'finance' ? 'tab-active' : ''} onClick={() => setSection('finance')}>Tài chính</button>
           <button type="button" className={section === 'items' ? 'tab-active' : ''} onClick={() => setSection('items')}>Sản phẩm &amp; Kho</button>
           <button type="button" className={section === 'risk' ? 'tab-active' : ''} onClick={() => setSection('risk')}>Công nợ &amp; Bảo hành</button>
-          {isAdmin && (
-            <button type="button" className={section === 'logs' ? 'tab-active' : ''} onClick={() => setSection('logs')}>Nhật ký</button>
-          )}
+          <button type="button" className={section === 'logs' ? 'tab-active' : ''} onClick={() => setSection('logs')}>Nhật ký</button>
         </div>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -511,7 +505,7 @@ function Reports() {
             <WarrantyExpiringSection />
           </>
         )}
-        {isAdmin && (section === 'all' || section === 'logs') && <ActivityLogSection />}
+        {(section === 'all' || section === 'logs') && <ActivityLogSection />}
       </div>
 
       {exportToast && <Toast type={exportToast.type} message={exportToast.message} onClose={() => setExportToast(null)} />}

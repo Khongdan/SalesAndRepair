@@ -4,15 +4,12 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Toast from '../../components/ui/Toast.jsx';
 import StateBanner from '../../components/ui/StateBanner.jsx';
 import ImageUploadField from '../../components/ui/ImageUploadField.jsx';
-import { resolveImageUrl } from '../../utils/imageUrl.js';
-import { getCurrentUser, changePassword } from '../../services/auth.service.js';
 import { getStoreSettings, updateStoreSettings } from '../../services/storeSettings.service.js';
 import { getCategories, createCategory, updateCategory, deleteCategory } from '../../services/category.service.js';
 import {
   getRepairServices, createRepairService, updateRepairService, deleteRepairService,
 } from '../../services/serviceCatalog.service.js';
 import {
-  LockIcon,
   StoreIcon,
   TagIcon,
   RepairsIcon,
@@ -21,59 +18,7 @@ import {
   TrashIcon,
 } from '../../components/ui/Icons.jsx';
 
-function ChangePasswordTab() {
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [toast, setToast] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (newPassword !== confirmPassword) {
-      setToast({ type: 'error', message: 'Mật khẩu mới nhập lại không khớp' });
-      return;
-    }
-    setSubmitting(true);
-    try {
-      await changePassword(oldPassword, newPassword);
-      setToast({ type: 'success', message: 'Đổi mật khẩu thành công' });
-      setOldPassword(''); setNewPassword(''); setConfirmPassword('');
-    } catch (err) {
-      setToast({ type: 'error', message: err?.response?.data?.message || 'Có lỗi xảy ra' });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="panel">
-      <h2><LockIcon size={17} /> Đổi mật khẩu cá nhân</h2>
-      <form className="entity-form" style={{ maxWidth: 420 }} onSubmit={handleSubmit}>
-        <label>
-          Mật khẩu hiện tại *
-          <input type="password" value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} required />
-        </label>
-        <label>
-          Mật khẩu mới *
-          <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={6} />
-        </label>
-        <label>
-          Nhập lại mật khẩu mới *
-          <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} />
-        </label>
-        <div className="form-actions">
-          <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Đang lưu...' : 'Cập nhật mật khẩu'}
-          </button>
-        </div>
-      </form>
-      {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
-    </div>
-  );
-}
-
-function StoreInfoTab({ isAdmin }) {
+function StoreInfoTab() {
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -122,30 +67,30 @@ function StoreInfoTab({ isAdmin }) {
         <form className="entity-form" style={{ maxWidth: 560 }} onSubmit={handleSubmit}>
           <label>
             Tên cửa hàng *
-            <input value={form.storeName} onChange={handleChange('storeName')} required disabled={!isAdmin} />
+            <input value={form.storeName} onChange={handleChange('storeName')} required />
           </label>
           <label>
             Địa chỉ
-            <input value={form.address} onChange={handleChange('address')} disabled={!isAdmin} />
+            <input value={form.address} onChange={handleChange('address')} />
           </label>
           <div className="form-row">
             <label>
               Số điện thoại
-              <input value={form.phone} onChange={handleChange('phone')} disabled={!isAdmin} />
+              <input value={form.phone} onChange={handleChange('phone')} />
             </label>
             <label>
               Email
-              <input value={form.email} onChange={handleChange('email')} disabled={!isAdmin} />
+              <input value={form.email} onChange={handleChange('email')} />
             </label>
           </div>
           <div className="form-row">
             <label>
               Mã số thuế
-              <input value={form.taxCode} onChange={handleChange('taxCode')} disabled={!isAdmin} />
+              <input value={form.taxCode} onChange={handleChange('taxCode')} />
             </label>
             <label>
               URL logo
-              <input value={form.logoUrl} onChange={handleChange('logoUrl')} disabled={!isAdmin} />
+              <input value={form.logoUrl} onChange={handleChange('logoUrl')} />
             </label>
           </div>
 
@@ -153,18 +98,12 @@ function StoreInfoTab({ isAdmin }) {
           <p style={{ fontSize: 12.5, color: 'var(--color-muted)', margin: 0 }}>
             Tải lên ảnh mã QR nhận tiền thật của cửa hàng từ app ngân hàng / MoMo — hệ thống sẽ in đúng ảnh này lên hóa đơn khi còn nợ.
           </p>
-          {isAdmin ? (
-            <ImageUploadField
-              target="settings"
-              label="Ảnh mã QR nhận thanh toán"
-              value={form.paymentQrImageUrl}
-              onChange={(url) => setForm((prev) => ({ ...prev, paymentQrImageUrl: url }))}
-            />
-          ) : (
-            form.paymentQrImageUrl && (
-              <img src={resolveImageUrl(form.paymentQrImageUrl)} alt="QR nhận thanh toán" style={{ width: 150, borderRadius: 10, background: '#fff', padding: 6 }} />
-            )
-          )}
+          <ImageUploadField
+            target="settings"
+            label="Ảnh mã QR nhận thanh toán"
+            value={form.paymentQrImageUrl}
+            onChange={(url) => setForm((prev) => ({ ...prev, paymentQrImageUrl: url }))}
+          />
 
           <details style={{ marginTop: 10, padding: '12px 14px', borderRadius: 10, border: '1px solid var(--color-border)', background: 'var(--color-bg-subtle)' }}>
             <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--color-text-secondary)' }}>
@@ -174,31 +113,25 @@ function StoreInfoTab({ isAdmin }) {
               <div className="form-row">
                 <label>
                   Mã ngân hàng (BIN VietQR)
-                  <input className="mono" value={form.paymentQrBankBin} onChange={handleChange('paymentQrBankBin')} placeholder="VD: 970436 (Vietcombank)" disabled={!isAdmin} />
+                  <input className="mono" value={form.paymentQrBankBin} onChange={handleChange('paymentQrBankBin')} placeholder="VD: 970436 (Vietcombank)" />
                 </label>
                 <label>
                   Số tài khoản nhận tiền
-                  <input className="mono" value={form.paymentQrAccountNumber} onChange={handleChange('paymentQrAccountNumber')} placeholder="VD: 0912345678" disabled={!isAdmin} />
+                  <input className="mono" value={form.paymentQrAccountNumber} onChange={handleChange('paymentQrAccountNumber')} placeholder="VD: 0912345678" />
                 </label>
               </div>
               <label>
                 Tên chủ tài khoản (không dấu)
-                <input value={form.paymentQrAccountName} onChange={handleChange('paymentQrAccountName')} placeholder="VD: NGUYEN VAN A" disabled={!isAdmin} />
+                <input value={form.paymentQrAccountName} onChange={handleChange('paymentQrAccountName')} placeholder="VD: NGUYEN VAN A" />
               </label>
             </div>
           </details>
 
-          {isAdmin ? (
-            <div className="form-actions">
-              <button type="submit" className="btn-primary" disabled={saving}>
-                {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
-              </button>
-            </div>
-          ) : (
-            <p style={{ fontSize: 12.5, color: 'var(--color-muted)' }}>
-              Chỉ tài khoản ADMIN mới có quyền chỉnh sửa thông tin cửa hàng.
-            </p>
-          )}
+          <div className="form-actions">
+            <button type="submit" className="btn-primary" disabled={saving}>
+              {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
+            </button>
+          </div>
         </form>
       )}
       {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
@@ -436,30 +369,25 @@ function RepairServicesTab() {
 }
 
 const TABS = [
-  { key: 'password', label: 'Đổi mật khẩu', icon: LockIcon },
   { key: 'store', label: 'Thông tin cửa hàng', icon: StoreIcon },
   { key: 'categories', label: 'Danh mục sản phẩm', icon: TagIcon },
   { key: 'services', label: 'Bảng giá sửa chữa', icon: RepairsIcon },
 ];
 
 function Settings() {
-  const [activeTab, setActiveTab] = useState('password');
-  const currentUser = getCurrentUser();
-  const isAdmin = currentUser?.roleName === 'ADMIN';
-
-  const visibleTabs = TABS.filter((t) => isAdmin || t.key === 'password' || t.key === 'store');
+  const [activeTab, setActiveTab] = useState('store');
 
   return (
     <div>
       <div className="page-header">
         <div>
           <h1>Cài đặt hệ thống</h1>
-          <p className="page-subtitle">Cấu hình tài khoản, thông tin in hóa đơn, mã QR chuyển khoản và danh mục giá.</p>
+          <p className="page-subtitle">Cấu hình thông tin in hóa đơn, mã QR chuyển khoản, danh mục sản phẩm và bảng giá.</p>
         </div>
       </div>
 
       <div className="tabs" style={{ marginBottom: 20 }}>
-        {visibleTabs.map((t) => {
+        {TABS.map((t) => {
           const Icon = t.icon;
           return (
             <button key={t.key} type="button" className={activeTab === t.key ? 'tab-active' : ''} onClick={() => setActiveTab(t.key)}>
@@ -470,10 +398,9 @@ function Settings() {
         })}
       </div>
 
-      {activeTab === 'password' && <ChangePasswordTab />}
-      {activeTab === 'store' && <StoreInfoTab isAdmin={isAdmin} />}
-      {activeTab === 'categories' && isAdmin && <CategoriesTab />}
-      {activeTab === 'services' && isAdmin && <RepairServicesTab />}
+      {activeTab === 'store' && <StoreInfoTab />}
+      {activeTab === 'categories' && <CategoriesTab />}
+      {activeTab === 'services' && <RepairServicesTab />}
     </div>
   );
 }

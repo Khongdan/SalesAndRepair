@@ -1,12 +1,10 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getCurrentUser, logout } from '../services/auth.service.js';
 import { useTheme } from '../contexts/ThemeContext.jsx';
 import {
   MenuIcon,
   SunIcon,
   MoonIcon,
-  LogoutIcon,
   SalesIcon,
   RepairsIcon,
 } from './ui/Icons.jsx';
@@ -20,29 +18,15 @@ const ROUTE_META = {
   '/warranty': { title: 'Tra cứu Bảo hành', subtitle: 'Kiểm tra thời hạn bảo hành theo SĐT hoặc biển số' },
   '/customers': { title: 'Khách hàng', subtitle: 'Hồ sơ khách hàng, công nợ và lịch sử giao dịch' },
   '/reports': { title: 'Báo cáo & Phân tích', subtitle: 'Doanh thu, lợi nhuận, công nợ và nhật ký' },
-  '/users': { title: 'Người dùng', subtitle: 'Quản lý tài khoản nhân viên và phân quyền' },
   '/settings': { title: 'Cài đặt hệ thống', subtitle: 'Thông tin cửa hàng, QR thanh toán và bảng giá' },
 };
-
-function getInitials(name) {
-  if (!name) return 'SR';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 function Header({ onToggleMenu }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const user = getCurrentUser();
   const { theme, toggleTheme } = useTheme();
 
   const meta = ROUTE_META[location.pathname] || { title: 'Sales & Repair', subtitle: '' };
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   return (
     <header className="header">
@@ -96,28 +80,6 @@ function Header({ onToggleMenu }) {
         >
           {theme === 'dark' ? <SunIcon size={17} /> : <MoonIcon size={17} />}
         </button>
-
-        {user && (
-          <div className="header-user">
-            <div className="header-user-pill">
-              <span className="user-avatar user-avatar-sm">{getInitials(user.fullName)}</span>
-              <span className="header-user-info">
-                <strong>{user.fullName}</strong>
-                <em>{user.roleName}</em>
-              </span>
-            </div>
-            <button
-              type="button"
-              className="logout-btn"
-              onClick={handleLogout}
-              title="Đăng xuất"
-              aria-label="Đăng xuất"
-            >
-              <LogoutIcon size={16} />
-              <span className="logout-text">Đăng xuất</span>
-            </button>
-          </div>
-        )}
       </div>
     </header>
   );

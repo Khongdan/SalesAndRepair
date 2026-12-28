@@ -1,27 +1,20 @@
 /**
- * Middleware xác thực JWT.
- * Kiểm tra header Authorization: Bearer <token>, giải mã và gắn req.user.
- * Không tin tưởng bất kỳ thông tin quyền nào gửi từ client ngoài token đã ký.
+ * Chế độ gia đình — không yêu cầu đăng nhập.
+ * Tự động gắn người dùng mặc định (UserID = 1, ADMIN) vào req.user để mọi
+ * bảng có khóa ngoại CreatedBy / PerformedBy / UploadedBy / ActivityLogs
+ * vẫn hoạt động bình thường không lỗi.
  */
-const { verifyToken } = require('../services/auth.service');
-const ApiError = require('../utils/apiError');
+const DEFAULT_USER = {
+  userId: Number(process.env.DEFAULT_USER_ID || 1),
+  username: 'admin',
+  fullName: 'Quản lý cửa hàng',
+  roleId: 1,
+  roleName: 'ADMIN',
+};
 
 function authenticate(req, res, next) {
-  const authHeader = req.headers.authorization || '';
-  const [scheme, token] = authHeader.split(' ');
-
-  if (scheme !== 'Bearer' || !token) {
-    return next(new ApiError(401, 'Thiếu hoặc sai định dạng token xác thực'));
-  }
-
-  try {
-    const payload = verifyToken(token);
-    // payload: { userId, username, roleId, roleName }
-    req.user = payload;
-    next();
-  } catch (err) {
-    return next(new ApiError(401, 'Token không hợp lệ hoặc đã hết hạn'));
-  }
+  req.user = DEFAULT_USER;
+  next();
 }
 
 module.exports = authenticate;

@@ -8,11 +8,10 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 
-const { loginLimiter, apiLimiter } = require('./middleware/rateLimiter');
+const { apiLimiter } = require('./middleware/rateLimiter');
 const sanitizeInput = require('./middleware/sanitize');
 
 const healthRoutes = require('./routes/health.routes');
-const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
 const roleRoutes = require('./routes/role.routes');
 const categoryRoutes = require('./routes/category.routes');
@@ -34,6 +33,7 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const path = require('path');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // ---------- Bảo mật (mục 23 tài liệu dự án) ----------
 // Helmet: thiết lập các HTTP header bảo mật cơ bản (ẩn X-Powered-By, chống
@@ -51,9 +51,8 @@ app.use(cors({
   credentials: true,
 }));
 
-// Giới hạn tốc độ request chung, và riêng cho /api/auth/login (chống brute-force).
+// Giới hạn tốc độ request chung.
 app.use('/api', apiLimiter);
-app.use('/api/auth/login', loginLimiter);
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
@@ -79,8 +78,7 @@ app.use(
 
 // ---------- Routes ----------
 app.use('/api/health', healthRoutes);
-app.use('/api/auth', authRoutes);         // Giai đoạn 3: login, me, change-password
-app.use('/api/users', userRoutes);        // Giai đoạn 3: CRUD người dùng (chỉ ADMIN)
+app.use('/api/users', userRoutes);        // Danh sách người dùng (nếu cần tham chiếu)
 app.use('/api/roles', roleRoutes);        // Giai đoạn 3: danh sách vai trò
 app.use('/api/categories', categoryRoutes); // Giai đoạn 4: danh mục sản phẩm
 app.use('/api/products', productRoutes);    // Sản phẩm — ĐÃ GỘP chung với Linh kiện cũ thành 1 danh sách duy nhất

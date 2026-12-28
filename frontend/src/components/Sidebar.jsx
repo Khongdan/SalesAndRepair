@@ -1,6 +1,5 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { getCurrentUser } from '../services/auth.service.js';
 import {
   WrenchBrandIcon,
   DashboardIcon,
@@ -11,9 +10,9 @@ import {
   WarrantyIcon,
   CustomersIcon,
   ReportsIcon,
-  UsersIcon,
   SettingsIcon,
   CloseIcon,
+  StoreIcon,
 } from './ui/Icons.jsx';
 
 const MENU_GROUPS = [
@@ -40,26 +39,15 @@ const MENU_GROUPS = [
     ],
   },
   {
-    title: 'Quản trị & Hệ thống',
+    title: 'Hệ thống',
     items: [
       { label: 'Báo cáo', path: '/reports', icon: ReportsIcon },
-      { label: 'Người dùng', path: '/users', icon: UsersIcon, adminOnly: true },
       { label: 'Cài đặt', path: '/settings', icon: SettingsIcon },
     ],
   },
 ];
 
-function getInitials(name) {
-  if (!name) return 'SR';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
 function Sidebar({ isOpen, onClose }) {
-  const currentUser = getCurrentUser();
-  const isAdmin = currentUser?.roleName === 'ADMIN';
-
   return (
     <>
       {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
@@ -83,50 +71,39 @@ function Sidebar({ isOpen, onClose }) {
         </div>
 
         <nav className="sidebar-nav">
-          {MENU_GROUPS.map((group) => {
-            const visibleItems = group.items.filter((item) => !item.adminOnly || isAdmin);
-            if (visibleItems.length === 0) return null;
-            return (
-              <div className="sidebar-group" key={group.title}>
-                <div className="sidebar-group-label">{group.title}</div>
-                <ul>
-                  {visibleItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <li key={item.label}>
-                        {item.path ? (
-                          <NavLink
-                            to={item.path}
-                            end={item.path === '/'}
-                            className={({ isActive }) => (isActive ? 'active' : '')}
-                          >
-                            <Icon size={17} />
-                            <span>{item.label}</span>
-                          </NavLink>
-                        ) : (
-                          <span className="menu-disabled" title="Chưa triển khai">
-                            <Icon size={17} />
-                            <span>{item.label}</span>
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
+          {MENU_GROUPS.map((group) => (
+            <div className="sidebar-group" key={group.title}>
+              <div className="sidebar-group-label">{group.title}</div>
+              <ul>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.label}>
+                      <NavLink
+                        to={item.path}
+                        end={item.path === '/'}
+                        className={({ isActive }) => (isActive ? 'active' : '')}
+                      >
+                        <Icon size={17} />
+                        <span>{item.label}</span>
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        {currentUser && (
-          <div className="sidebar-footer">
-            <div className="user-avatar">{getInitials(currentUser.fullName)}</div>
-            <div className="sidebar-user-meta">
-              <div className="sidebar-user-name">{currentUser.fullName}</div>
-              <div className="sidebar-user-role">{currentUser.roleName}</div>
-            </div>
+        <div className="sidebar-footer">
+          <div className="user-avatar">
+            <StoreIcon size={16} />
           </div>
-        )}
+          <div className="sidebar-user-meta">
+            <div className="sidebar-user-name">Cửa hàng gia đình</div>
+            <div className="sidebar-user-role">Truy cập trực tiếp</div>
+          </div>
+        </div>
       </aside>
     </>
   );

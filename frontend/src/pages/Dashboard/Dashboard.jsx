@@ -5,7 +5,6 @@ import {
 } from 'recharts';
 import StateBanner from '../../components/ui/StateBanner.jsx';
 import { useTheme } from '../../contexts/ThemeContext.jsx';
-import { getCurrentUser } from '../../services/auth.service.js';
 import { getDashboard } from '../../services/report.service.js';
 import {
   CashIcon,
@@ -50,7 +49,6 @@ function Dashboard() {
   const [error, setError] = useState('');
   const { theme } = useTheme();
   const navigate = useNavigate();
-  const user = getCurrentUser();
 
   useEffect(() => {
     getDashboard()
@@ -93,7 +91,7 @@ function Dashboard() {
     <div>
       <div className="dashboard-welcome">
         <div>
-          <h1>Xin chào{user?.fullName ? `, ${user.fullName}` : ''}</h1>
+          <h1>Chào mừng trở lại</h1>
           <p style={{ textTransform: 'capitalize' }}>{todayLabel} · Tình hình kinh doanh &amp; xưởng sửa chữa</p>
         </div>
         <div className="page-header-actions">
