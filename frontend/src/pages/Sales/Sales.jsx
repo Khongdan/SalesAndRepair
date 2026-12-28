@@ -11,15 +11,31 @@ import { getAllCustomers } from '../../services/customer.service.js';
 import { getStoreSettings } from '../../services/storeSettings.service.js';
 import { getSalesOrders, getSalesOrder, createSalesOrder, addSalesPayment } from '../../services/salesOrder.service.js';
 import { resolvePaymentQrSrc, buildTransferContent } from '../../utils/vietqr.js';
+import {
+  SearchIcon,
+  PlusIcon,
+  MinusIcon,
+  TrashIcon,
+  CashIcon,
+  BankIcon,
+  SplitIcon,
+  PrinterIcon,
+  UsersIcon,
+  ProductsIcon,
+  SalesIcon,
+  CheckIcon,
+  CheckCircleIcon,
+  AlertTriangleIcon,
+} from '../../components/ui/Icons.jsx';
 
 const money = (n) => `${Number(n || 0).toLocaleString('vi-VN')} đ`;
 
 const PAYMENT_METHODS = [
-  { value: 'CASH', icon: '💵', label: 'Tiền mặt' },
-  { value: 'TRANSFER', icon: '🏦', label: 'Chuyển khoản' },
-  { value: 'MIXED', icon: '🔀', label: 'Kết hợp' },
+  { value: 'CASH', icon: CashIcon, label: 'Tiền mặt' },
+  { value: 'TRANSFER', icon: BankIcon, label: 'Chuyển khoản' },
+  { value: 'MIXED', icon: SplitIcon, label: 'Kết hợp' },
 ];
-const paymentMethodInfo = (value) => PAYMENT_METHODS.find((m) => m.value === value) || { icon: '💳', label: value };
+const paymentMethodInfo = (value) => PAYMENT_METHODS.find((m) => m.value === value) || { icon: SplitIcon, label: value };
 
 function ProductSearchPanel({ onAddToCart }) {
   const [search, setSearch] = useState('');
@@ -38,30 +54,42 @@ function ProductSearchPanel({ onAddToCart }) {
 
   return (
     <div className="panel">
-      <h2>Tìm sản phẩm</h2>
-      <input
-        className="pos-search"
-        placeholder="Tìm theo tên hoặc mã sản phẩm / quét mã vạch..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        autoFocus
-      />
+      <div className="panel-header">
+        <h2><ProductsIcon size={17} /> Chọn sản phẩm</h2>
+        <span className="order-count">{results.length}</span>
+      </div>
+      <div className="search-input-wrap" style={{ marginBottom: 14 }}>
+        <SearchIcon size={16} />
+        <input
+          className="pos-search"
+          style={{ marginBottom: 0 }}
+          placeholder="Tìm theo tên hoặc mã sản phẩm / quét mã vạch..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          autoFocus
+        />
+      </div>
       {loading && <StateBanner type="loading" />}
-      {!loading && results.length === 0 && <StateBanner type="empty" message="Không tìm thấy sản phẩm" />}
+      {!loading && results.length === 0 && <StateBanner type="empty" message="Không tìm thấy sản phẩm phù hợp" />}
       {!loading && results.length > 0 && (
         <ul className="pos-product-list">
           {results.map((p) => (
             <li key={p.ProductID}>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <strong>{p.ProductName}</strong>
-                <div className="pos-product-meta">{p.ProductCode} · Tồn: {p.Quantity} · {Number(p.SalePrice).toLocaleString('vi-VN')} đ</div>
+                <div className="pos-product-meta">
+                  <span className="code-pill">{p.ProductCode}</span>
+                  <span>Tồn: <strong className={p.Quantity <= p.MinStock ? 'low-stock' : ''}>{p.Quantity}</strong></span>
+                  <span className="pos-price-tag">{money(p.SalePrice)}</span>
+                </div>
               </div>
               <button
-                className="btn-secondary"
+                type="button"
+                className="btn-secondary btn-sm"
                 disabled={p.Quantity <= 0}
                 onClick={() => onAddToCart(p)}
               >
-                {p.Quantity <= 0 ? 'Hết hàng' : '+ Thêm'}
+                {p.Quantity <= 0 ? 'Hết hàng' : <><PlusIcon size={14} /> Thêm</>}
               </button>
             </li>
           ))}
@@ -76,8 +104,6 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
   const [customerId, setCustomerId] = useState('');
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
-  // Công nợ: mặc định khách trả đủ (hành vi cũ). Chỉ khi tick "Cho nợ một phần"
-  // mới hiện ô nhập số tiền khách trả trước, phần còn lại ghi thành công nợ.
   const [allowDebt, setAllowDebt] = useState(false);
   const [paidInput, setPaidInput] = useState('');
   const [store, setStore] = useState(null);
@@ -106,15 +132,13 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
   const paidAmount = allowDebt ? Math.min(Math.max(0, Number(paidInput) || 0), finalAmount) : finalAmount;
   const remainingAmount = finalAmount - paidAmount;
 
-  // Khách chọn "Chuyển khoản" → hiện QR của cửa hàng với đúng số tiền khách trả lúc này.
-  // Đơn chưa được tạo nên chưa có mã đơn — nội dung CK dùng cụm chung "đơn hàng".
   const showTransferQr = paymentMethod === 'TRANSFER' && cart.length > 0 && paidAmount > 0;
   const transferContent = buildTransferContent('đơn hàng');
   const cartQrSrc = showTransferQr ? resolvePaymentQrSrc(store, paidAmount, 'đơn hàng') : null;
 
   const handleCheckout = () => {
     if (cart.length === 0) return;
-    if (allowDebt && !customerId) return; // công nợ phải gắn với khách hàng cụ thể để theo dõi, không cho khách vãng lai
+    if (allowDebt && !customerId) return;
     onCheckout({
       customerId: customerId || null,
       discountAmount: Number(discount) || 0,
@@ -134,40 +158,77 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
 
   return (
     <div className="panel">
-      <h2>Giỏ hàng</h2>
+      <div className="panel-header">
+        <h2><SalesIcon size={17} /> Giỏ hàng</h2>
+        <span className="order-count">{cart.reduce((s, l) => s + l.quantity, 0)}</span>
+      </div>
 
       {cart.length === 0 ? (
-        <StateBanner type="empty" message="Chưa có sản phẩm trong giỏ hàng" />
+        <StateBanner type="empty" message="Chưa có sản phẩm trong giỏ — chọn sản phẩm bên trái để thêm" />
       ) : (
         <table className="data-table">
-          <thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th><th>BH (tháng)</th><th></th></tr></thead>
+          <thead>
+            <tr>
+              <th>Sản phẩm</th>
+              <th>SL</th>
+              <th className="num">Thành tiền</th>
+              <th>BH (th)</th>
+              <th></th>
+            </tr>
+          </thead>
           <tbody>
             {cart.map((line) => (
               <tr key={line.ProductID}>
-                <td>{line.ProductName}</td>
                 <td>
-                  <input
-                    type="number"
-                    min="1"
-                    max={line.Quantity}
-                    value={line.quantity}
-                    onChange={(e) => updateQuantity(line.ProductID, Number(e.target.value))}
-                    style={{ width: 60 }}
-                  />
+                  <div className="order-item-name">{line.ProductName}</div>
+                  <div className="order-item-code">{money(line.SalePrice)}</div>
                 </td>
-                <td>{Number(line.SalePrice).toLocaleString('vi-VN')} đ</td>
-                <td>{(line.quantity * line.SalePrice).toLocaleString('vi-VN')} đ</td>
+                <td>
+                  <div className="qty-stepper">
+                    <button
+                      type="button"
+                      aria-label="Giảm số lượng"
+                      onClick={() => updateQuantity(line.ProductID, line.quantity - 1)}
+                    >
+                      <MinusIcon size={12} />
+                    </button>
+                    <input
+                      type="number"
+                      min="1"
+                      max={line.Quantity}
+                      value={line.quantity}
+                      onChange={(e) => updateQuantity(line.ProductID, Number(e.target.value))}
+                    />
+                    <button
+                      type="button"
+                      aria-label="Tăng số lượng"
+                      onClick={() => updateQuantity(line.ProductID, line.quantity + 1)}
+                    >
+                      <PlusIcon size={12} />
+                    </button>
+                  </div>
+                </td>
+                <td className="num"><strong>{money(line.quantity * line.SalePrice)}</strong></td>
                 <td>
                   <input
                     type="number"
                     min="0"
-                    title="Số tháng bảo hành cho sản phẩm này (0 = không bảo hành)"
+                    title="Số tháng bảo hành (0 = không bảo hành)"
                     value={line.warrantyMonths || 0}
                     onChange={(e) => updateWarranty(line.ProductID, e.target.value)}
-                    style={{ width: 60 }}
+                    style={{ width: 58 }}
                   />
                 </td>
-                <td><button className="btn-link btn-link-danger" onClick={() => removeLine(line.ProductID)}>Xóa</button></td>
+                <td className="table-actions">
+                  <button
+                    type="button"
+                    className="btn-link btn-link-danger"
+                    aria-label="Xóa khỏi giỏ"
+                    onClick={() => removeLine(line.ProductID)}
+                  >
+                    <TrashIcon size={15} />
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -175,39 +236,58 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
       )}
 
       <div className="entity-form" style={{ marginTop: 16 }}>
-        <label>
-          Khách hàng
-          <select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
-            <option value="">Khách vãng lai</option>
-            {customers.map((c) => <option key={c.CustomerID} value={c.CustomerID}>{c.FullName} — {c.Phone}</option>)}
-          </select>
-        </label>
         <div className="form-row">
           <label>
-            Giảm giá
-            <input type="number" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} />
-          </label>
-          <label>
-            Phương thức thanh toán
-            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-              <option value="CASH">Tiền mặt</option>
-              <option value="TRANSFER">Chuyển khoản</option>
-              <option value="MIXED">Kết hợp</option>
+            Khách hàng
+            <select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
+              <option value="">Khách vãng lai</option>
+              {customers.map((c) => <option key={c.CustomerID} value={c.CustomerID}>{c.FullName} — {c.Phone}</option>)}
             </select>
           </label>
+          <label style={{ maxWidth: 180 }}>
+            Giảm giá (đ)
+            <input type="number" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} />
+          </label>
         </div>
-        <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+
+        <div>
+          <span className="image-upload-label" style={{ display: 'block', marginBottom: 8 }}>
+            Phương thức thanh toán
+          </span>
+          <div className="pay-method-toggle" style={{ marginBottom: 0 }} role="radiogroup" aria-label="Phương thức thanh toán">
+            {PAYMENT_METHODS.map((m) => {
+              const Icon = m.icon;
+              return (
+                <button
+                  key={m.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={paymentMethod === m.value}
+                  className={paymentMethod === m.value ? 'active' : ''}
+                  onClick={() => setPaymentMethod(m.value)}
+                >
+                  <Icon size={15} />
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: customerId ? 'pointer' : 'not-allowed' }}>
           <input
             type="checkbox"
             checked={allowDebt}
             disabled={!customerId}
+            style={{ width: 'auto' }}
             onChange={(e) => { setAllowDebt(e.target.checked); setPaidInput(''); }}
           />
-          Cho nợ một phần (cần chọn khách hàng cụ thể, không áp dụng khách vãng lai)
+          <span>Cho nợ một phần (chỉ áp dụng khi đã chọn khách hàng)</span>
         </label>
+
         {allowDebt && (
           <label>
-            Khách trả trước
+            Khách trả trước (đ)
             <input
               type="number"
               min="0"
@@ -225,15 +305,39 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
       )}
 
       <div className="pos-total">
-        <span>Tổng tiền hàng: {total.toLocaleString('vi-VN')} đ</span>
-        <span>Thành tiền: <strong>{finalAmount.toLocaleString('vi-VN')} đ</strong></span>
+        <div className="pos-total-row">
+          <span style={{ color: 'var(--color-muted)' }}>Tổng tiền hàng</span>
+          <span>{money(total)}</span>
+        </div>
+        {Number(discount) > 0 && (
+          <div className="pos-total-row">
+            <span style={{ color: 'var(--color-muted)' }}>Giảm giá</span>
+            <span>− {money(discount)}</span>
+          </div>
+        )}
+        <div className="pos-total-row pos-total-grand">
+          <span>Thành tiền</span>
+          <strong>{money(finalAmount)}</strong>
+        </div>
         {allowDebt && remainingAmount > 0 && (
-          <span style={{ color: '#ff8787', fontWeight: 700 }}>Còn nợ: {remainingAmount.toLocaleString('vi-VN')} đ</span>
+          <div className="pos-total-row" style={{ color: 'var(--color-danger)', fontWeight: 700 }}>
+            <span>Còn nợ</span>
+            <span>{money(remainingAmount)}</span>
+          </div>
         )}
       </div>
 
-      <button className="btn-primary pos-checkout-btn" disabled={cart.length === 0 || checkingOut} onClick={handleCheckout}>
-        {checkingOut ? 'Đang xử lý...' : (paymentMethod === 'TRANSFER' ? '✓ Đã nhận chuyển khoản — Thanh toán' : 'Thanh toán')}
+      <button
+        type="button"
+        className="btn-primary pos-checkout-btn"
+        disabled={cart.length === 0 || checkingOut}
+        onClick={handleCheckout}
+      >
+        {checkingOut
+          ? 'Đang xử lý...'
+          : (paymentMethod === 'TRANSFER'
+            ? <><CheckIcon size={17} /> Đã nhận chuyển khoản — Thanh toán</>
+            : <><CheckIcon size={17} /> Thanh toán đơn hàng</>)}
       </button>
     </div>
   );
@@ -260,7 +364,7 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
     if (!order) return;
     let s = store;
     if (!s) {
-      try { s = await getStoreSettings(); } catch { /* in được mà không cần thông tin cửa hàng cũng không sao */ }
+      try { s = await getStoreSettings(); } catch { /* ignore */ }
     }
     printContent(<SalesInvoice order={order} store={s} />);
   };
@@ -273,8 +377,6 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
   const paidPercent = finalAmount > 0 ? Math.min(100, Math.round((paidAmount / finalAmount) * 100)) : 100;
   const totalQty = (order?.details || []).reduce((s, d) => s + Number(d.Quantity), 0);
 
-  // QR chỉ hiện khi nhân viên chọn "Chuyển khoản" ở form ghi nhận thanh toán.
-  // Số tiền trên QR = số đang nhập (hoặc toàn bộ số còn nợ nếu chưa nhập).
   const qrAmount = Number(paymentForm.amount) > 0 ? Number(paymentForm.amount) : remainingAmount;
   const showQr = paymentForm.paymentMethod === 'TRANSFER' && remainingAmount > 0;
   const qrSrc = showQr && order ? resolvePaymentQrSrc(store, qrAmount, order.SalesOrderCode) : null;
@@ -305,11 +407,10 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
   };
 
   return (
-    <Modal title="Chi tiết đơn bán hàng" onClose={onClose} width={760}>
+    <Modal title="Chi tiết đơn bán hàng" onClose={onClose} width={780}>
       {loading && <StateBanner type="loading" />}
       {!loading && order && (
         <div className="order-detail">
-          {/* ---- Đầu đơn: mã đơn + trạng thái thanh toán ---- */}
           <div className="order-hero">
             <div>
               <div className="order-hero-label">Đơn bán hàng</div>
@@ -317,32 +418,35 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
               <div className="order-hero-sub">{new Date(order.OrderDate).toLocaleString('vi-VN')}</div>
             </div>
             <div className="order-hero-side">
-              <span className={`badge order-status-badge ${isPaidFull ? 'badge-warranty-ACTIVE' : 'badge-warranty-EXPIRED'}`}>
-                {isPaidFull ? '✅ Đã thanh toán đủ' : `⚠️ Còn nợ ${money(remainingAmount)}`}
+              <span className={`badge order-status-badge ${isPaidFull ? 'badge-success' : 'badge-danger'}`}>
+                {isPaidFull
+                  ? <><CheckCircleIcon size={14} /> Đã thanh toán đủ</>
+                  : <><AlertTriangleIcon size={14} /> Còn nợ {money(remainingAmount)}</>}
               </span>
-              <button className="btn-secondary" onClick={handlePrint}>🖨️ In hóa đơn</button>
+              <button type="button" className="btn-secondary btn-sm" onClick={handlePrint}>
+                <PrinterIcon size={15} />
+                <span>In hóa đơn</span>
+              </button>
             </div>
           </div>
 
-          {/* ---- Thông tin chung ---- */}
           <div className="order-info-grid">
             <div className="order-info-item">
-              <span className="order-info-label">👤 Khách hàng</span>
+              <span className="order-info-label"><UsersIcon size={14} /> Khách hàng</span>
               <strong>{order.CustomerName || 'Khách vãng lai'}</strong>
-              {order.CustomerPhone && <small>{order.CustomerPhone}</small>}
+              {order.CustomerPhone && <small className="mono">{order.CustomerPhone}</small>}
             </div>
             <div className="order-info-item">
-              <span className="order-info-label">🧑‍💼 Nhân viên bán</span>
+              <span className="order-info-label"><UsersIcon size={14} /> Nhân viên bán</span>
               <strong>{order.CreatedByName || '—'}</strong>
             </div>
             <div className="order-info-item">
-              <span className="order-info-label">📦 Số lượng</span>
+              <span className="order-info-label"><ProductsIcon size={14} /> Số lượng</span>
               <strong>{order.details.length} mặt hàng</strong>
               <small>Tổng {totalQty} sản phẩm</small>
             </div>
           </div>
 
-          {/* ---- Danh sách sản phẩm ---- */}
           <h3 className="order-section-title">Sản phẩm <span className="order-count">{order.details.length}</span></h3>
           <table className="data-table responsive-cards order-items-table">
             <thead><tr><th>Sản phẩm</th><th className="num">SL</th><th className="num">Đơn giá</th><th className="num">Thành tiền</th><th>Bảo hành</th></tr></thead>
@@ -365,7 +469,6 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
             </tbody>
           </table>
 
-          {/* ---- Tổng kết tiền ---- */}
           <div className="order-summary">
             <div className="order-summary-row"><span>Tổng tiền hàng</span><span>{money(order.TotalAmount)}</span></div>
             <div className="order-summary-row"><span>Giảm giá</span><span>− {money(order.DiscountAmount)}</span></div>
@@ -379,15 +482,15 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
             </div>
           </div>
 
-          {/* ---- Lịch sử thanh toán ---- */}
           <h3 className="order-section-title">Lịch sử thanh toán <span className="order-count">{payments.length}</span></h3>
           {payments.length === 0 ? <StateBanner type="empty" message="Chưa có thanh toán" /> : (
             <ul className="order-payment-list">
               {payments.map((p) => {
                 const m = paymentMethodInfo(p.PaymentMethod);
+                const MIcon = m.icon;
                 return (
                   <li key={p.PaymentID}>
-                    <span className="order-payment-icon">{m.icon}</span>
+                    <span className="order-payment-icon"><MIcon size={17} /></span>
                     <div className="order-payment-main">
                       <strong>{money(p.Amount)}</strong>
                       <small>{m.label} · {new Date(p.PaymentDate).toLocaleString('vi-VN')}</small>
@@ -399,24 +502,27 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
             </ul>
           )}
 
-          {/* ---- Ghi nhận thanh toán thêm + QR khi chọn chuyển khoản ---- */}
           {!isPaidFull && (
             <form className="payment-confirm-box" onSubmit={handleAddPayment}>
               <h3 className="order-section-title" style={{ marginTop: 0 }}>Ghi nhận thanh toán</h3>
 
               <div className="pay-method-toggle" role="radiogroup" aria-label="Phương thức thanh toán">
-                {PAYMENT_METHODS.map((m) => (
-                  <button
-                    key={m.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={paymentForm.paymentMethod === m.value}
-                    className={paymentForm.paymentMethod === m.value ? 'active' : ''}
-                    onClick={() => setPaymentForm((p) => ({ ...p, paymentMethod: m.value }))}
-                  >
-                    <span>{m.icon}</span> {m.label}
-                  </button>
-                ))}
+                {PAYMENT_METHODS.map((m) => {
+                  const Icon = m.icon;
+                  return (
+                    <button
+                      key={m.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentForm.paymentMethod === m.value}
+                      className={paymentForm.paymentMethod === m.value ? 'active' : ''}
+                      onClick={() => setPaymentForm((p) => ({ ...p, paymentMethod: m.value }))}
+                    >
+                      <Icon size={15} />
+                      <span>{m.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="entity-form">
@@ -437,7 +543,7 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
                     className="btn-link"
                     onClick={() => setPaymentForm((p) => ({ ...p, amount: String(remainingAmount) }))}
                   >
-                    Thu đủ {money(remainingAmount)}
+                    Điền đủ {money(remainingAmount)}
                   </button>
                 </div>
               </div>
@@ -453,7 +559,11 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
 
               <div className="form-actions">
                 <button type="submit" className="btn-primary" disabled={saving}>
-                  {saving ? 'Đang lưu...' : (paymentForm.paymentMethod === 'TRANSFER' ? '✓ Đã nhận chuyển khoản' : '+ Ghi nhận thanh toán')}
+                  {saving
+                    ? 'Đang lưu...'
+                    : (paymentForm.paymentMethod === 'TRANSFER'
+                      ? <><CheckIcon size={15} /> Đã nhận chuyển khoản</>
+                      : <><PlusIcon size={15} /> Ghi nhận thanh toán</>)}
                 </button>
               </div>
             </form>
@@ -517,7 +627,10 @@ function Sales() {
   return (
     <div>
       <div className="page-header">
-        <h1>Bán hàng (POS)</h1>
+        <div>
+          <h1>Bán hàng (POS)</h1>
+          <p className="page-subtitle">Tìm nhanh sản phẩm, thêm vào giỏ, hỗ trợ bảo hành và QR chuyển khoản.</p>
+        </div>
       </div>
 
       <div className="pos-grid">
@@ -525,25 +638,43 @@ function Sales() {
         <CartPanel cart={cart} setCart={setCart} onCheckout={handleCheckout} checkingOut={checkingOut} />
       </div>
 
-      <div className="panel" style={{ marginTop: 24 }}>
-        <h2>Đơn hàng gần đây</h2>
+      <div className="panel" style={{ marginTop: 22 }}>
+        <div className="panel-header">
+          <h2>Đơn hàng gần đây</h2>
+          <span className="order-count">{recentOrders.length}</span>
+        </div>
         {recentLoading && <StateBanner type="loading" />}
         {!recentLoading && recentOrders.length === 0 && <StateBanner type="empty" />}
         {!recentLoading && recentOrders.length > 0 && (
           <table className="data-table">
-            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày</th><th>Thành tiền</th><th>Còn nợ</th><th></th></tr></thead>
+            <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày bán</th>
+                <th className="num">Thành tiền</th>
+                <th>Thanh toán</th>
+                <th></th>
+              </tr>
+            </thead>
             <tbody>
               {recentOrders.map((o) => {
                 const remaining = Number(o.FinalAmount) - Number(o.PaidAmount || 0);
                 return (
                   <tr key={o.SalesOrderID}>
-                    <td>{o.SalesOrderCode}</td>
-                    <td>{o.CustomerName || 'Khách vãng lai'}</td>
+                    <td><span className="code-pill">{o.SalesOrderCode}</span></td>
+                    <td><strong>{o.CustomerName || 'Khách vãng lai'}</strong></td>
                     <td>{new Date(o.OrderDate).toLocaleString('vi-VN')}</td>
-                    <td>{Number(o.FinalAmount).toLocaleString('vi-VN')} đ</td>
-                    <td>{remaining > 0 ? <span className="badge badge-warranty-EXPIRED">{remaining.toLocaleString('vi-VN')} đ</span> : <span className="badge badge-warranty-ACTIVE">Đã trả đủ</span>}</td>
+                    <td className="num"><strong>{money(o.FinalAmount)}</strong></td>
+                    <td>
+                      {remaining > 0
+                        ? <span className="badge badge-dot badge-danger">Nợ {money(remaining)}</span>
+                        : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
+                    </td>
                     <td className="table-actions">
-                      <button className="btn-link" onClick={() => setViewingOrderId(o.SalesOrderID)}>Chi tiết</button>
+                      <button type="button" className="btn-link" onClick={() => setViewingOrderId(o.SalesOrderID)}>
+                        Chi tiết
+                      </button>
                     </td>
                   </tr>
                 );
