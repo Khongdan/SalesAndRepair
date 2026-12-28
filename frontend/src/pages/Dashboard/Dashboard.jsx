@@ -1,17 +1,45 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import StateBanner from '../../components/ui/StateBanner.jsx';
+import { useTheme } from '../../contexts/ThemeContext.jsx';
+import { getCurrentUser } from '../../services/auth.service.js';
 import { getDashboard } from '../../services/report.service.js';
+import {
+  CashIcon,
+  SalesIcon,
+  TrendUpIcon,
+  RepairsIcon,
+  ClockIcon,
+  ProductsIcon,
+  AlertTriangleIcon,
+  PlusIcon,
+} from '../../components/ui/Icons.jsx';
 
 function money(n) { return Number(n || 0).toLocaleString('vi-VN') + ' đ'; }
 
-function StatCard({ label, value, tone }) {
+function repairStatusBadgeClass(status) {
+  if (status === 'Đã giao khách') return 'badge-success';
+  if (status === 'Đã sửa xong') return 'badge-primary';
+  if (status === 'Đang sửa') return 'badge-warning';
+  return 'badge-info';
+}
+
+function StatCard({ label, value, tone, icon: Icon, sub }) {
   return (
     <div className={`stat-card ${tone ? `stat-card-${tone}` : ''}`}>
-      <div className="stat-card-label">{label}</div>
+      <div className="stat-card-top">
+        <div className="stat-card-label">{label}</div>
+        {Icon && (
+          <div className="stat-card-icon">
+            <Icon size={17} />
+          </div>
+        )}
+      </div>
       <div className="stat-card-value">{value}</div>
+      {sub && <div className="stat-card-sub">{sub}</div>}
     </div>
   );
 }
@@ -20,6 +48,9 @@ function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { theme } = useTheme();
+  const navigate = useNavigate();
+  const user = getCurrentUser();
 
   useEffect(() => {
     getDashboard()
@@ -32,72 +63,120 @@ function Dashboard() {
   if (error) return <StateBanner type="error" message={error} />;
   if (!data) return null;
 
+  const isLight = theme === 'light';
+  const gridColor = isLight ? '#E2E8F0' : '#1F2B3B';
+  const axisColor = isLight ? '#5B6B80' : '#8A99AE';
+  const primaryColor = isLight ? '#0D9488' : '#14B8A6';
+  const accentColor = isLight ? '#D97706' : '#F59E0B';
+  const tooltipStyle = {
+    background: isLight ? '#FFFFFF' : '#121821',
+    border: `1px solid ${isLight ? '#CBD5E1' : '#2B3B50'}`,
+    borderRadius: 10,
+    color: isLight ? '#0F172A' : '#EEF2F7',
+    fontSize: 13,
+  };
+
   const revenueChartData = data.revenueByDay.map((d) => ({ day: d.Day.slice(5), revenue: Number(d.Revenue) }));
   const salesVsRepairData = [
-    { name: 'Bán hàng', value: Number(data.salesVsRepairThisMonth.SalesRevenue) },
-    { name: 'Sửa chữa', value: Number(data.salesVsRepairThisMonth.RepairRevenue) },
+    { name: 'Bán hàng', value: Number(data.salesVsRepairThisMonth.SalesRevenue), color: primaryColor },
+    { name: 'Sửa chữa', value: Number(data.salesVsRepairThisMonth.RepairRevenue), color: accentColor },
   ];
   const lowStockAll = data.lowStockProducts;
+  const todayLabel = new Date().toLocaleDateString('vi-VN', {
+    weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 
   return (
     <div>
-      <div className="page-header">
-        <h1>Dashboard</h1>
+      <div className="dashboard-welcome">
+        <div>
+          <h1>Xin chào{user?.fullName ? `, ${user.fullName}` : ''}</h1>
+          <p style={{ textTransform: 'capitalize' }}>{todayLabel} · Tình hình kinh doanh &amp; xưởng sửa chữa</p>
+        </div>
+        <div className="page-header-actions">
+          <button type="button" className="btn-primary" onClick={() => navigate('/sales')}>
+            <PlusIcon size={16} />
+            <span>Tạo đơn bán hàng</span>
+          </button>
+          <button type="button" className="btn-amber" onClick={() => navigate('/repairs')}>
+            <RepairsIcon size={16} />
+            <span>Tiếp nhận sửa xe</span>
+          </button>
+        </div>
       </div>
 
       <div className="stat-grid">
-        <StatCard label="Doanh thu hôm nay" value={money(data.todayRevenue)} />
-        <StatCard label="Đơn hàng hôm nay" value={data.todayOrderCount} />
-        <StatCard label="Doanh thu tháng này" value={money(data.monthRevenue)} />
-        <StatCard label="Lợi nhuận ước tính (tháng)" value={money(data.estimatedProfitThisMonth)} tone="profit" />
-        <StatCard label="Phiếu sửa chữa đang xử lý" value={data.activeRepairs} />
-        <StatCard label="Phiếu đã sửa xong (chờ giao)" value={data.unfinishedRepairs} tone="warning" />
-        <StatCard label="Sản phẩm đang kinh doanh" value={data.productCount} />
+        <StatCard label="Doanh thu hôm nay" value={money(data.todayRevenue)} icon={CashIcon} sub={`${data.todayOrderCount} đơn bán hàng hôm nay`} />
+        <StatCard label="Doanh thu tháng này" value={money(data.monthRevenue)} icon={SalesIcon} tone="info" />
+        <StatCard label="Lợi nhuận ước tính" value={money(data.estimatedProfitThisMonth)} icon={TrendUpIcon} tone="profit" sub="Trong tháng hiện tại" />
+        <StatCard label="Đang sửa chữa" value={data.activeRepairs} icon={RepairsIcon} tone="warning" sub="Phiếu đang xử lý tại xưởng" />
+        <StatCard label="Đã sửa xong (chờ giao)" value={data.unfinishedRepairs} icon={ClockIcon} tone="warning" sub="Cần liên hệ bàn giao khách" />
+        <StatCard label="Sản phẩm kinh doanh" value={data.productCount} icon={ProductsIcon} sub={`${lowStockAll.length} mặt hàng sắp hết`} />
       </div>
 
       <div className="dashboard-grid">
         <div className="panel">
-          <h2>Doanh thu bán hàng 14 ngày gần đây</h2>
+          <div className="panel-header">
+            <h2><TrendUpIcon size={17} /> Doanh thu bán hàng 14 ngày gần đây</h2>
+          </div>
           {revenueChartData.length === 0 ? <StateBanner type="empty" message="Chưa có dữ liệu doanh thu" /> : (
             <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={revenueChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#262b36" />
-                <XAxis dataKey="day" stroke="#8b93a1" fontSize={12} />
-                <YAxis stroke="#8b93a1" fontSize={12} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
-                <Tooltip formatter={(v) => money(v)} contentStyle={{ background: '#161a22', border: '1px solid #262b36' }} />
-                <Line type="monotone" dataKey="revenue" stroke="#4f8cff" strokeWidth={2} dot={false} />
-              </LineChart>
+              <AreaChart data={revenueChartData} margin={{ top: 6, right: 12, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={primaryColor} stopOpacity={0.32} />
+                    <stop offset="95%" stopColor={primaryColor} stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                <XAxis dataKey="day" stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
+                <Tooltip formatter={(v) => [money(v), 'Doanh thu']} contentStyle={tooltipStyle} />
+                <Area type="monotone" dataKey="revenue" stroke={primaryColor} strokeWidth={2.4} fill="url(#revGradient)" dot={false} activeDot={{ r: 5 }} />
+              </AreaChart>
             </ResponsiveContainer>
           )}
         </div>
 
         <div className="panel">
-          <h2>Doanh thu bán hàng vs sửa chữa (tháng này)</h2>
+          <div className="panel-header">
+            <h2><SalesIcon size={17} /> Bán hàng vs Sửa chữa (tháng này)</h2>
+          </div>
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={salesVsRepairData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#262b36" />
-              <XAxis dataKey="name" stroke="#8b93a1" fontSize={12} />
-              <YAxis stroke="#8b93a1" fontSize={12} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
-              <Tooltip formatter={(v) => money(v)} contentStyle={{ background: '#161a22', border: '1px solid #262b36' }} />
-              <Bar dataKey="value" fill="#4f8cff" radius={[6, 6, 0, 0]} />
+            <BarChart data={salesVsRepairData} margin={{ top: 6, right: 12, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+              <XAxis dataKey="name" stroke={axisColor} fontSize={12.5} tickLine={false} axisLine={false} />
+              <YAxis stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
+              <Tooltip formatter={(v) => [money(v), 'Doanh thu']} contentStyle={tooltipStyle} cursor={{ fill: isLight ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.04)' }} />
+              <Bar dataKey="value" radius={[10, 10, 0, 0]} maxBarSize={76}>
+                {salesVsRepairData.map((entry) => (
+                  <Cell key={entry.name} fill={entry.color} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="dashboard-grid" style={{ marginTop: 24 }}>
+      <div className="dashboard-grid" style={{ marginTop: 20 }}>
         <div className="panel">
-          <h2>Đơn hàng gần đây</h2>
+          <div className="panel-header">
+            <h2><SalesIcon size={17} /> Đơn hàng gần đây</h2>
+            <button type="button" className="btn-link" onClick={() => navigate('/sales')}>Xem tất cả</button>
+          </div>
           {data.recentSales.length === 0 ? <StateBanner type="empty" /> : (
             <table className="data-table">
-              <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày</th><th>Thành tiền</th></tr></thead>
+              <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày</th><th className="num">Thành tiền</th></tr></thead>
               <tbody>
                 {data.recentSales.map((o) => (
                   <tr key={o.SalesOrderCode}>
-                    <td>{o.SalesOrderCode}</td>
+                    <td><span className="code-pill">{o.SalesOrderCode}</span></td>
                     <td>{o.CustomerName || 'Khách vãng lai'}</td>
                     <td>{new Date(o.OrderDate).toLocaleDateString('vi-VN')}</td>
-                    <td>{money(o.FinalAmount)}</td>
+                    <td className="num"><strong>{money(o.FinalAmount)}</strong></td>
                   </tr>
                 ))}
               </tbody>
@@ -106,16 +185,23 @@ function Dashboard() {
         </div>
 
         <div className="panel">
-          <h2>Phiếu sửa chữa gần đây</h2>
+          <div className="panel-header">
+            <h2><RepairsIcon size={17} /> Phiếu sửa chữa gần đây</h2>
+            <button type="button" className="btn-link" onClick={() => navigate('/repairs')}>Xem tất cả</button>
+          </div>
           {data.recentRepairs.length === 0 ? <StateBanner type="empty" /> : (
             <table className="data-table">
               <thead><tr><th>Mã phiếu</th><th>Khách hàng</th><th>Trạng thái</th><th>Ngày nhận</th></tr></thead>
               <tbody>
                 {data.recentRepairs.map((r) => (
                   <tr key={r.RepairOrderCode}>
-                    <td>{r.RepairOrderCode}</td>
+                    <td><span className="code-pill">{r.RepairOrderCode}</span></td>
                     <td>{r.CustomerName}</td>
-                    <td>{r.Status}</td>
+                    <td>
+                      <span className={`badge badge-dot ${repairStatusBadgeClass(r.Status)}`}>
+                        {r.Status}
+                      </span>
+                    </td>
                     <td>{new Date(r.ReceivedDate).toLocaleDateString('vi-VN')}</td>
                   </tr>
                 ))}
@@ -125,16 +211,28 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 24 }}>
-        <h2>Sản phẩm sắp hết hàng</h2>
-        {lowStockAll.length === 0 ? <StateBanner type="empty" message="Không có hàng sắp hết" /> : (
+      <div className="panel" style={{ marginTop: 20 }}>
+        <div className="panel-header">
+          <h2><AlertTriangleIcon size={17} /> Sản phẩm sắp hết hàng</h2>
+          <button type="button" className="btn-link" onClick={() => navigate('/inventory')}>Nhập kho ngay</button>
+        </div>
+        {lowStockAll.length === 0 ? <StateBanner type="empty" message="Tất cả sản phẩm đều đủ tồn kho an toàn" /> : (
           <ul className="low-stock-list">
-            {data.lowStockProducts.map((p) => (
-              <li key={`p-${p.ProductID}`}>
-                <span className="badge badge-warning">SP</span>{p.ProductCode} — {p.ProductName}
-                <strong> ({p.Quantity}/{p.MinStock})</strong>
-              </li>
-            ))}
+            {data.lowStockProducts.map((p) => {
+              const ratio = p.MinStock > 0 ? Math.min(100, Math.round((p.Quantity / p.MinStock) * 100)) : 0;
+              return (
+                <li key={`p-${p.ProductID}`}>
+                  <div className="low-stock-item-top">
+                    <span className="code-pill">{p.ProductCode}</span>
+                    <span>{p.ProductName}</span>
+                    <strong>{p.Quantity} / {p.MinStock}</strong>
+                  </div>
+                  <div className="stock-meter">
+                    <div className={`stock-meter-fill ${p.Quantity === 0 ? 'critical' : ''}`} style={{ width: `${Math.max(4, ratio)}%` }} />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
