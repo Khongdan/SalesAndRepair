@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Minh họa giao diện POS máy tính kết nối điện thoại quét mã vạch không dây">
+  <defs>
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <marker id="liveArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="560" rx="20" fill="url(#canvasBg)"/>
+
+  <!-- Desktop Browser Frame -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="26" width="760" height="508" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  </g>
+  <!-- Browser Top Bar -->
+  <rect x="28" y="26" width="760" height="40" rx="16" fill="#f8fafc"/>
+  <rect x="28" y="50" width="760" height="16" fill="#f8fafc"/>
+  <line x1="28" y1="66" x2="788" y2="66" stroke="#e2e8f0"/>
+  <circle cx="50" cy="46" r="5.5" fill="#f87171"/>
+  <circle cx="68" cy="46" r="5.5" fill="#fbbf24"/>
+  <circle cx="86" cy="46" r="5.5" fill="#34d399"/>
+  <rect x="120" y="35" width="310" height="22" rx="11" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="136" y="50" font-family="Consolas, monospace" font-size="11.5" fill="#475569">https://shop-khongdan.duckdns.org/sales</text>
+
+  <!-- Active Remote Scanner Status Bar -->
+  <rect x="46" y="78" width="724" height="36" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <circle cx="66" cy="96" r="5" fill="#059669"/>
+  <text x="80" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Điện thoại quét đang kết nối (1 máy · 2 lượt quét)</text>
+  <rect x="614" y="84" width="72" height="24" rx="7" fill="#ffffff" stroke="#a7f3d0"/>
+  <text x="650" y="100" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#047857">Hiện QR</text>
+  <text x="728" y="100" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#dc2626">Ngắt</text>
+
+  <!-- Left Panel: Product Search -->
+  <rect x="46" y="126" width="346" height="390" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="62" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Chọn sản phẩm</text>
+  <rect x="208" y="135" width="84" height="24" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="250" y="151" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">Quét camera</text>
+  <rect x="298" y="135" width="80" height="24" rx="7" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="338" y="151" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">ĐT quét (1)</text>
+
+  <!-- Search Input -->
+  <rect x="62" y="168" width="314" height="32" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="74" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#64748b">Quét mã vạch (Enter tự thêm) hoặc tìm tên...</text>
+
+  <!-- Product Item 1 (Warranty) -->
+  <rect x="62" y="212" width="314" height="72" rx="10" fill="#ffffff" stroke="#dbeafe" stroke-width="1.5"/>
+  <text x="74" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Ắc quy xe máy (bình khô) GS</text>
+  <rect x="74" y="244" width="46" height="18" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="97" y="257" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#334155">SP007</text>
+  <rect x="126" y="244" width="66" height="18" rx="9" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="159" y="257" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">BH 12 th</text>
+  <text x="74" y="276" font-family="Consolas, monospace" font-size="10.5" fill="#64748b">8936000001076</text>
+  <text x="234" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb">380.000 đ</text>
+  <rect x="316" y="236" width="48" height="26" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="340" y="253" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">+ Thêm</text>
+
+  <!-- Product Item 2 (Fast no-warranty) -->
+  <rect x="62" y="294" width="314" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="74" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Nhớt động cơ Motul 10W40</text>
+  <rect x="74" y="326" width="46" height="18" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="97" y="339" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#334155">SP002</text>
+  <rect x="126" y="326" width="64" height="18" rx="9" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="158" y="339" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748b">Không BH</text>
+  <text x="74" y="358" font-family="Consolas, monospace" font-size="10.5" fill="#64748b">8936000001021</text>
+  <text x="234" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb">120.000 đ</text>
+  <rect x="316" y="318" width="48" height="26" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="340" y="335" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">+ Thêm</text>
+
+  <!-- Product Item 3 -->
+  <rect x="62" y="376" width="314" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="74" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Bộ nhông sên dĩa DID</text>
+  <rect x="74" y="408" width="46" height="18" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="97" y="421" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#334155">SP009</text>
+  <rect x="126" y="408" width="62" height="18" rx="9" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="157" y="421" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">BH 6 th</text>
+  <text x="74" y="440" font-family="Consolas, monospace" font-size="10.5" fill="#64748b">8936000001090</text>
+  <text x="234" y="440" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb">480.000 đ</text>
+  <rect x="316" y="400" width="48" height="26" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="340" y="417" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">+ Thêm</text>
+
+  <!-- Right Panel: Cart -->
+  <rect x="406" y="126" width="364" height="390" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="422" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Giỏ hàng</text>
+  <rect x="614" y="136" width="142" height="22" rx="11" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="685" y="151" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">1 món tự kích hoạt BH</text>
+
+  <!-- Cart Table -->
+  <rect x="422" y="168" width="332" height="114" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="422" y="168" width="332" height="26" rx="10" fill="#f1f5f9"/>
+  <text x="434" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#64748b">SẢN PHẨM</text>
+  <text x="614" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#64748b">SL</text>
+  <text x="658" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#64748b">THÀNH TIỀN</text>
+  <text x="728" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#64748b">BH</text>
+
+  <text x="434" y="213" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Ắc quy khô GS</text>
+  <text x="434" y="227" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2563eb">380.000 đ · Tự BH 12 th</text>
+  <text x="618" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">1</text>
+  <text x="654" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">380.000 đ</text>
+  <rect x="720" y="205" width="26" height="22" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="733" y="220" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#1d4ed8">12</text>
+
+  <line x1="432" y1="238" x2="744" y2="238" stroke="#f1f5f9"/>
+
+  <text x="434" y="257" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Nhớt Motul 10W40</text>
+  <text x="434" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748b">120.000 đ · Không BH</text>
+  <text x="618" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">1</text>
+  <text x="654" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">120.000 đ</text>
+  <rect x="720" y="249" width="26" height="22" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="733" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#64748b">0</text>
+
+  <!-- Soft Walk-in Warning -->
+  <rect x="422" y="294" width="332" height="58" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="436" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Nhắc nhẹ: Giỏ có món bảo hành (Khách vãng lai)</text>
+  <text x="436" y="331" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#78350f">Bấm "+ Thêm nhanh khách" nếu cần lưu SĐT (không chặn thanh toán)</text>
+
+  <!-- Totals -->
+  <rect x="422" y="364" width="332" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="436" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">Tổng tiền hàng</text>
+  <text x="740" y="388" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">500.000 đ</text>
+  <line x1="436" y1="400" x2="740" y2="400" stroke="#e2e8f0"/>
+  <text x="436" y="423" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#0f172a">Thành tiền</text>
+  <text x="740" y="423" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#2563eb">500.000 đ</text>
+
+  <!-- Checkout Button -->
+  <rect x="422" y="450" width="332" height="46" rx="10" fill="#2563eb"/>
+  <text x="588" y="478" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">✓ Thanh toán &amp; kích hoạt bảo hành</text>
+
+  <!-- Real-time SSE Bridge Arrow -->
+  <path d="M 852 246 C 824 246, 822 190, 792 190" fill="none" stroke="#059669" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#liveArrow)"/>
+  <rect x="794" y="256" width="54" height="22" rx="11" fill="#059669"/>
+  <text x="821" y="271" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#ffffff">SSE</text>
+
+  <!-- Smartphone Remote Scanner Frame -->
+  <g filter="url(#cardShadow)">
+    <rect x="858" y="34" width="234" height="492" rx="34" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+  </g>
+  <rect x="944" y="46" width="62" height="7" rx="3.5" fill="#334155"/>
+  <rect x="870" y="64" width="210" height="444" rx="22" fill="#f8fafc"/>
+
+  <!-- Phone Header -->
+  <text x="884" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Máy quét POS</text>
+  <rect x="882" y="98" width="186" height="26" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="975" y="115" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#065f46">● Đã kết nối máy tính</text>
+
+  <!-- Camera Viewfinder -->
+  <rect x="882" y="134" width="186" height="162" rx="12" fill="#1e293b"/>
+  <!-- Corner Brackets -->
+  <path d="M 902 178 L 902 162 L 918 162" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 1032 162 L 1048 162 L 1048 178" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 902 252 L 902 268 L 918 268" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 1032 268 L 1048 268 L 1048 252" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <!-- Barcode inside viewfinder -->
+  <rect x="920" y="182" width="110" height="66" rx="6" fill="#ffffff"/>
+  <g transform="translate(932, 192)" fill="#0f172a">
+    <rect x="0" y="0" width="4" height="36"/><rect x="7" y="0" width="2" height="36"/><rect x="12" y="0" width="5" height="36"/>
+    <rect x="20" y="0" width="2" height="36"/><rect x="25" y="0" width="4" height="36"/><rect x="33" y="0" width="2" height="36"/>
+    <rect x="38" y="0" width="5" height="36"/><rect x="46" y="0" width="3" height="36"/><rect x="52" y="0" width="2" height="36"/>
+    <rect x="57" y="0" width="5" height="36"/><rect x="65" y="0" width="2" height="36"/><rect x="70" y="0" width="4" height="36"/>
+    <rect x="78" y="0" width="3" height="36"/><rect x="83" y="0" width="3" height="36"/>
+  </g>
+  <line x1="904" y1="215" x2="1046" y2="215" stroke="#ef4444" stroke-width="2"/>
+  <text x="975" y="242" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#334155">8936000001076</text>
+
+  <!-- Torch & Switch Buttons -->
+  <rect x="882" y="304" width="90" height="24" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="927" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155">⚡ Đèn flash</text>
+  <rect x="978" y="304" width="90" height="24" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1023" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155">Đổi camera</text>
+
+  <!-- Instant Scan Feedback on Phone -->
+  <rect x="882" y="338" width="186" height="58" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="894" y="357" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">✓ Đã gửi sang PC:</text>
+  <text x="894" y="373" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Ắc quy khô GS</text>
+  <text x="894" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#047857">380.000 đ · Tự BH 12 tháng</text>
+
+  <!-- Phone Recent List -->
+  <text x="884" y="416" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#64748b">VỪA QUÉT (2)</text>
+  <rect x="882" y="424" width="186" height="34" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="892" y="439" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Ắc quy khô GS</text>
+  <text x="892" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2563eb">380.000 đ · BH 12 th</text>
+  <rect x="882" y="464" width="186" height="34" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="892" y="479" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Nhớt Motul 10W40</text>
+  <text x="892" y="492" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">120.000 đ · Không BH</text>
+</svg>

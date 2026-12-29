@@ -105,6 +105,7 @@ GO
 CREATE TABLE Products (
     ProductID       INT             IDENTITY(1,1) PRIMARY KEY,
     ProductCode     NVARCHAR(30)    NOT NULL UNIQUE,
+    Barcode         NVARCHAR(100)   NULL,               -- mã vạch in trên vỏ hộp (EAN-13, Code128...) — tùy chọn, không trùng khi có giá trị
     ProductName     NVARCHAR(150)   NOT NULL,
     CategoryID      INT             NULL,
     Brand           NVARCHAR(100)   NULL,
@@ -113,6 +114,7 @@ CREATE TABLE Products (
     SalePrice       DECIMAL(18,2)   NOT NULL DEFAULT 0 CHECK (SalePrice >= 0),
     Quantity        INT             NOT NULL DEFAULT 0 CHECK (Quantity >= 0),
     MinStock        INT             NOT NULL DEFAULT 0 CHECK (MinStock >= 0),
+    DefaultWarrantyMonths INT       NOT NULL DEFAULT 0 CHECK (DefaultWarrantyMonths >= 0), -- số tháng bảo hành mặc định khi bán (0 = không bảo hành)
     Unit            NVARCHAR(20)    NOT NULL DEFAULT N'Cái',
     Description     NVARCHAR(1000)  NULL,
     ImageURL        NVARCHAR(500)   NULL,
@@ -122,6 +124,8 @@ CREATE TABLE Products (
     UpdatedAt       DATETIME2       NOT NULL DEFAULT SYSDATETIME(),
     CONSTRAINT FK_Products_Category FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID)
 );
+GO
+CREATE UNIQUE INDEX UX_Products_Barcode ON Products(Barcode) WHERE Barcode IS NOT NULL;
 GO
 
 -- Lưu ý: bảng Components (linh kiện) đã được GỘP vào Products ở trên — không

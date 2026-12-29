@@ -3,5 +3,8 @@ shop-khongdan.duckdns.org {
         dns duckdns {env.DUCKDNS_TOKEN}
     }
 
-    reverse_proxy app:5000
+    reverse_proxy app:5000 {
+        # Đẩy ngay các frame SSE cho chức năng điện thoại quét mã vạch từ xa
+        flush_interval -1
+    }
 }

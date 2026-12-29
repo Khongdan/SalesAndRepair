@@ -1,16 +1,25 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import Modal from '../../components/ui/Modal.jsx';
 import Toast from '../../components/ui/Toast.jsx';
 import StateBanner from '../../components/ui/StateBanner.jsx';
 import PaymentQrCard from '../../components/ui/PaymentQrCard.jsx';
 import WarrantyBadge from '../../components/ui/WarrantyBadge.jsx';
+import BarcodeScannerModal from '../../components/ui/BarcodeScannerModal.jsx';
+import RemoteScannerPairModal from '../../components/ui/RemoteScannerPairModal.jsx';
 import SalesInvoice from '../../components/print/SalesInvoice.jsx';
 import { usePrint } from '../../contexts/PrintContext.jsx';
-import { getProducts } from '../../services/product.service.js';
-import { getAllCustomers } from '../../services/customer.service.js';
+import { getProducts, lookupProductByCode } from '../../services/product.service.js';
+import { getAllCustomers, createCustomer } from '../../services/customer.service.js';
 import { getStoreSettings } from '../../services/storeSettings.service.js';
 import { getSalesOrders, getSalesOrder, createSalesOrder, addSalesPayment } from '../../services/salesOrder.service.js';
+import {
+  createScanSession,
+  getScanSessionStreamUrl,
+  buildRemoteScannerPageUrl,
+  closeScanSession,
+} from '../../services/scanSession.service.js';
 import { resolvePaymentQrSrc, buildTransferContent } from '../../utils/vietqr.js';
+import { extractScanCode, playScanBeep } from '../../utils/scanFeedback.js';
 import {
   SearchIcon,
   PlusIcon,
@@ -23,6 +32,10 @@ import {
   UsersIcon,
   ProductsIcon,
   SalesIcon,
+  WarrantyIcon,
+  BarcodeIcon,
+  CameraIcon,
+  SmartphoneIcon,
   CheckIcon,
   CheckCircleIcon,
   AlertTriangleIcon,
@@ -37,38 +50,90 @@ const PAYMENT_METHODS = [
 ];
 const paymentMethodInfo = (value) => PAYMENT_METHODS.find((m) => m.value === value) || { icon: SplitIcon, label: value };
 
-function ProductSearchPanel({ onAddToCart }) {
+function ProductSearchPanel({
+  onAddToCart,
+  onScanCode,
+  onOpenCamera,
+  onOpenRemote,
+  remoteActive,
+  remotePhoneCount,
+  refreshKey,
+}) {
   const [search, setSearch] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [lookingUp, setLookingUp] = useState(false);
+  const searchInputRef = useRef(null);
+  const debounceRef = useRef(null);
 
   useEffect(() => {
     setLoading(true);
-    const timer = setTimeout(() => {
+    debounceRef.current = setTimeout(() => {
       getProducts({ page: 1, pageSize: 20, search, status: 'ACTIVE' })
         .then((res) => setResults(res.items))
         .finally(() => setLoading(false));
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+    }, 260);
+    return () => clearTimeout(debounceRef.current);
+  }, [search, refreshKey]);
+
+  const handleKeyDown = async (e) => {
+    if (e.key !== 'Enter') return;
+    const code = extractScanCode(search);
+    if (!code) return;
+    e.preventDefault();
+    clearTimeout(debounceRef.current);
+    setLookingUp(true);
+    try {
+      await onScanCode(code);
+      setSearch('');
+      searchInputRef.current?.focus();
+    } finally {
+      setLookingUp(false);
+    }
+  };
 
   return (
     <div className="panel">
       <div className="panel-header">
         <h2><ProductsIcon size={17} /> Chọn sản phẩm</h2>
-        <span className="order-count">{results.length}</span>
+        <div className="pos-panel-actions">
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={onOpenCamera}
+            title="Quét mã vạch / QR bằng camera máy này"
+          >
+            <CameraIcon size={14} />
+            <span>Quét camera</span>
+          </button>
+          <button
+            type="button"
+            className={`btn-secondary btn-sm ${remoteActive ? 'scanner-control-active' : ''}`}
+            onClick={onOpenRemote}
+            title="Dùng camera điện thoại làm súng quét không dây cho máy tính"
+          >
+            <SmartphoneIcon size={14} />
+            <span>{remotePhoneCount > 0 ? `ĐT quét (${remotePhoneCount})` : 'ĐT quét'}</span>
+          </button>
+          <span className="order-count">{results.length}</span>
+        </div>
       </div>
+
       <div className="search-input-wrap" style={{ marginBottom: 14 }}>
         <SearchIcon size={16} />
         <input
+          ref={searchInputRef}
           className="pos-search"
           style={{ marginBottom: 0 }}
-          placeholder="Tìm theo tên hoặc mã sản phẩm / quét mã vạch..."
+          placeholder="Quét mã vạch (Enter tự thêm) hoặc tìm tên / mã SP..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={lookingUp}
           autoFocus
         />
       </div>
+
       {loading && <StateBanner type="loading" />}
       {!loading && results.length === 0 && <StateBanner type="empty" message="Không tìm thấy sản phẩm phù hợp" />}
       {!loading && results.length > 0 && (
@@ -79,6 +144,16 @@ function ProductSearchPanel({ onAddToCart }) {
                 <strong>{p.ProductName}</strong>
                 <div className="pos-product-meta">
                   <span className="code-pill">{p.ProductCode}</span>
+                  {p.Barcode && (
+                    <span className="pos-barcode-chip mono">
+                      <BarcodeIcon size={11} /> {p.Barcode}
+                    </span>
+                  )}
+                  {Number(p.DefaultWarrantyMonths) > 0 && (
+                    <span className="badge badge-primary pos-warranty-chip">
+                      <WarrantyIcon size={11} /> BH {p.DefaultWarrantyMonths} th
+                    </span>
+                  )}
                   <span>Tồn: <strong className={p.Quantity <= p.MinStock ? 'low-stock' : ''}>{p.Quantity}</strong></span>
                   <span className="pos-price-tag">{money(p.SalePrice)}</span>
                 </div>
@@ -99,7 +174,7 @@ function ProductSearchPanel({ onAddToCart }) {
   );
 }
 
-function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
+function CartPanel({ cart, setCart, onCheckout, checkingOut, onToast }) {
   const [customers, setCustomers] = useState([]);
   const [customerId, setCustomerId] = useState('');
   const [discount, setDiscount] = useState(0);
@@ -108,10 +183,19 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
   const [paidInput, setPaidInput] = useState('');
   const [store, setStore] = useState(null);
 
-  useEffect(() => {
+  const [showQuickCustomer, setShowQuickCustomer] = useState(false);
+  const [quickName, setQuickName] = useState('');
+  const [quickPhone, setQuickPhone] = useState('');
+  const [savingCustomer, setSavingCustomer] = useState(false);
+
+  const loadCustomers = useCallback(() => {
     getAllCustomers().then(setCustomers).catch(() => {});
-    getStoreSettings().then(setStore).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadCustomers();
+    getStoreSettings().then(setStore).catch(() => {});
+  }, [loadCustomers]);
 
   const updateQuantity = (productId, quantity) => {
     setCart((prev) => prev.map((line) => (
@@ -127,6 +211,9 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
 
   const removeLine = (productId) => setCart((prev) => prev.filter((line) => line.ProductID !== productId));
 
+  const warrantyItemCount = cart.filter((l) => Number(l.warrantyMonths) > 0).length;
+  const showWalkInWarrantyWarning = warrantyItemCount > 0 && !customerId;
+
   const total = cart.reduce((sum, l) => sum + l.quantity * l.SalePrice, 0);
   const finalAmount = Math.max(0, total - Number(discount || 0));
   const paidAmount = allowDebt ? Math.min(Math.max(0, Number(paidInput) || 0), finalAmount) : finalAmount;
@@ -135,6 +222,40 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
   const showTransferQr = paymentMethod === 'TRANSFER' && cart.length > 0 && paidAmount > 0;
   const transferContent = buildTransferContent('đơn hàng');
   const cartQrSrc = showTransferQr ? resolvePaymentQrSrc(store, paidAmount, 'đơn hàng') : null;
+
+  const handleQuickAddCustomer = async (e) => {
+    e.preventDefault();
+    const name = quickName.trim();
+    const phone = quickPhone.trim();
+    if (!name || !phone) return;
+
+    const existing = customers.find((c) => c.Phone && c.Phone.trim() === phone);
+    if (existing) {
+      setCustomerId(String(existing.CustomerID));
+      setShowQuickCustomer(false);
+      setQuickName('');
+      setQuickPhone('');
+      onToast?.({ type: 'success', message: `Đã chọn khách có sẵn: ${existing.FullName} (${existing.Phone})` });
+      return;
+    }
+
+    setSavingCustomer(true);
+    try {
+      const created = await createCustomer({ fullName: name, phone });
+      const refreshed = await getAllCustomers();
+      setCustomers(refreshed);
+      const newId = created?.CustomerID || refreshed.find((c) => c.Phone === phone)?.CustomerID;
+      if (newId) setCustomerId(String(newId));
+      setShowQuickCustomer(false);
+      setQuickName('');
+      setQuickPhone('');
+      onToast?.({ type: 'success', message: `Đã thêm khách "${name}" và gắn vào đơn hàng` });
+    } catch (err) {
+      onToast?.({ type: 'error', message: err?.response?.data?.message || 'Không thể thêm nhanh khách hàng' });
+    } finally {
+      setSavingCustomer(false);
+    }
+  };
 
   const handleCheckout = () => {
     if (cart.length === 0) return;
@@ -154,17 +275,25 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
     setDiscount(0);
     setAllowDebt(false);
     setPaidInput('');
+    setShowQuickCustomer(false);
   };
 
   return (
     <div className="panel">
       <div className="panel-header">
         <h2><SalesIcon size={17} /> Giỏ hàng</h2>
-        <span className="order-count">{cart.reduce((s, l) => s + l.quantity, 0)}</span>
+        <div className="pos-panel-actions">
+          {warrantyItemCount > 0 && (
+            <span className="badge badge-primary" title="Sẽ tự động kích hoạt bảo hành khi thanh toán">
+              <WarrantyIcon size={12} /> {warrantyItemCount} món tự kích hoạt BH
+            </span>
+          )}
+          <span className="order-count">{cart.reduce((s, l) => s + l.quantity, 0)}</span>
+        </div>
       </div>
 
       {cart.length === 0 ? (
-        <StateBanner type="empty" message="Chưa có sản phẩm trong giỏ — chọn sản phẩm bên trái để thêm" />
+        <StateBanner type="empty" message="Chưa có sản phẩm trong giỏ — quét mã vạch hoặc chọn sản phẩm bên trái" />
       ) : (
         <table className="data-table">
           <thead>
@@ -181,7 +310,12 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
               <tr key={line.ProductID}>
                 <td>
                   <div className="order-item-name">{line.ProductName}</div>
-                  <div className="order-item-code">{money(line.SalePrice)}</div>
+                  <div className="order-item-code">
+                    {money(line.SalePrice)}
+                    {Number(line.warrantyMonths) > 0
+                      ? <span className="cart-warranty-tag is-on"> · Tự BH {line.warrantyMonths} th</span>
+                      : <span className="cart-warranty-tag"> · Không BH</span>}
+                  </div>
                 </td>
                 <td>
                   <div className="qty-stepper">
@@ -233,6 +367,43 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
             ))}
           </tbody>
         </table>
+      )}
+
+      {showWalkInWarrantyWarning && (
+        <div className="pos-warranty-warning">
+          <div className="pos-warranty-warning-row">
+            <AlertTriangleIcon size={16} />
+            <span>
+              Giỏ có <strong>{warrantyItemCount} món bảo hành</strong> nhưng đang chọn <em>Khách vãng lai</em> — nên gắn SĐT khách để tra cứu nhanh (vẫn có thể thanh toán ngay).
+            </span>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => setShowQuickCustomer((v) => !v)}
+            >
+              {showQuickCustomer ? 'Ẩn' : '+ Thêm nhanh khách'}
+            </button>
+          </div>
+          {showQuickCustomer && (
+            <form className="quick-customer-form" onSubmit={handleQuickAddCustomer}>
+              <input
+                placeholder="Tên khách *"
+                value={quickName}
+                onChange={(e) => setQuickName(e.target.value)}
+                required
+              />
+              <input
+                placeholder="Số điện thoại *"
+                value={quickPhone}
+                onChange={(e) => setQuickPhone(e.target.value)}
+                required
+              />
+              <button type="submit" className="btn-primary btn-sm" disabled={savingCustomer}>
+                {savingCustomer ? 'Đang lưu...' : 'Gắn vào đơn'}
+              </button>
+            </form>
+          )}
+        </div>
       )}
 
       <div className="entity-form" style={{ marginTop: 16 }}>
@@ -337,7 +508,7 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut }) {
           ? 'Đang xử lý...'
           : (paymentMethod === 'TRANSFER'
             ? <><CheckIcon size={17} /> Đã nhận chuyển khoản — Thanh toán</>
-            : <><CheckIcon size={17} /> Thanh toán đơn hàng</>)}
+            : <><CheckIcon size={17} /> {warrantyItemCount > 0 ? 'Thanh toán & kích hoạt bảo hành' : 'Thanh toán đơn hàng'}</>)}
       </button>
     </div>
   );
@@ -577,12 +748,35 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
 
 function Sales() {
   const [cart, setCart] = useState([]);
+  const cartRef = useRef([]);
   const [toast, setToast] = useState(null);
   const [checkingOut, setCheckingOut] = useState(false);
+  const [productRefreshKey, setProductRefreshKey] = useState(0);
 
   const [recentOrders, setRecentOrders] = useState([]);
   const [recentLoading, setRecentLoading] = useState(true);
   const [viewingOrderId, setViewingOrderId] = useState(null);
+
+  const [showCameraScanner, setShowCameraScanner] = useState(false);
+
+  // Phiên quét điện thoại không dây (SSE, gắn chặt với vòng đời trang /sales)
+  const [remoteSessionId, setRemoteSessionId] = useState(null);
+  const [remotePhoneCount, setRemotePhoneCount] = useState(0);
+  const [remoteScanCount, setRemoteScanCount] = useState(0);
+  const [showRemoteModal, setShowRemoteModal] = useState(false);
+  const [remoteConnecting, setRemoteConnecting] = useState(false);
+  const [remoteError, setRemoteError] = useState('');
+
+  const eventSourceRef = useRef(null);
+  const remoteSessionIdRef = useRef(null);
+
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
+
+  useEffect(() => {
+    remoteSessionIdRef.current = remoteSessionId;
+  }, [remoteSessionId]);
 
   const loadRecent = useCallback(async () => {
     setRecentLoading(true);
@@ -596,26 +790,200 @@ function Sales() {
 
   useEffect(() => { loadRecent(); }, [loadRecent]);
 
-  const addToCart = (product) => {
-    setCart((prev) => {
-      const existing = prev.find((l) => l.ProductID === product.ProductID);
-      if (existing) {
-        return prev.map((l) => (
-          l.ProductID === product.ProductID
-            ? { ...l, quantity: Math.min(l.quantity + 1, product.Quantity) }
-            : l
-        ));
+  const addToCart = useCallback((product) => {
+    const current = cartRef.current;
+    const existing = current.find((l) => l.ProductID === product.ProductID);
+    const defaultMonths = Math.max(0, Number(product.DefaultWarrantyMonths) || 0);
+
+    if (existing) {
+      if (existing.quantity >= product.Quantity) {
+        setToast({
+          type: 'error',
+          message: `"${product.ProductName}" đã đạt tối đa tồn kho (${product.Quantity})`,
+        });
+        return { ok: false, reason: 'MAX_STOCK', warrantyMonths: existing.warrantyMonths };
       }
-      return [...prev, { ...product, quantity: 1, warrantyMonths: 0 }];
+      const next = current.map((l) => (
+        l.ProductID === product.ProductID ? { ...l, quantity: l.quantity + 1 } : l
+      ));
+      cartRef.current = next;
+      setCart(next);
+      return { ok: true, quantity: existing.quantity + 1, warrantyMonths: existing.warrantyMonths };
+    }
+
+    const next = [...current, { ...product, quantity: 1, warrantyMonths: defaultMonths }];
+    cartRef.current = next;
+    setCart(next);
+    return { ok: true, quantity: 1, warrantyMonths: defaultMonths };
+  }, []);
+
+  const addToCartRef = useRef(addToCart);
+  useEffect(() => {
+    addToCartRef.current = addToCart;
+  }, [addToCart]);
+
+  const processLookupResult = useCallback((product, sourceLabel = '') => {
+    if (!product) {
+      return { ok: false, title: 'Không tìm thấy sản phẩm', subtitle: 'Kiểm tra lại mã vạch hoặc mã SP' };
+    }
+    if (product.Status !== 'ACTIVE') {
+      const msg = `"${product.ProductName}" đã ngừng kinh doanh`;
+      setToast({ type: 'error', message: msg });
+      return { ok: false, title: product.ProductName, subtitle: 'Sản phẩm đã ngừng kinh doanh' };
+    }
+    if (Number(product.Quantity) <= 0) {
+      const msg = `"${product.ProductName}" đã hết hàng`;
+      setToast({ type: 'error', message: msg });
+      return { ok: false, title: product.ProductName, subtitle: 'Hết hàng trong kho' };
+    }
+
+    const added = addToCartRef.current(product);
+    if (!added.ok) {
+      return { ok: false, title: product.ProductName, subtitle: `Đã đạt tối đa tồn kho (${product.Quantity})` };
+    }
+
+    const bhText = added.warrantyMonths > 0 ? `BH ${added.warrantyMonths} tháng` : 'Không BH';
+    const prefix = sourceLabel ? `${sourceLabel}: ` : '';
+    setToast({
+      type: 'success',
+      message: `${prefix}+1 ${product.ProductName} (${bhText})`,
     });
+    return {
+      ok: true,
+      title: `${product.ProductName} (×${added.quantity})`,
+      subtitle: `${money(product.SalePrice)} · ${bhText}`,
+    };
+  }, []);
+
+  const handleScanLookup = useCallback(async (rawCode, { playAudio = true } = {}) => {
+    try {
+      const product = await lookupProductByCode(rawCode);
+      const outcome = processLookupResult(product);
+      if (playAudio) playScanBeep(outcome.ok ? 'success' : 'error');
+      return outcome;
+    } catch (err) {
+      const msg = err?.response?.data?.message || `Không tìm thấy sản phẩm với mã "${rawCode}"`;
+      setToast({ type: 'error', message: msg });
+      if (playAudio) playScanBeep('error');
+      return { ok: false, title: `Không tìm thấy: ${rawCode}`, subtitle: msg };
+    }
+  }, [processLookupResult]);
+
+  const stopRemoteSession = useCallback((notifyServer = true) => {
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
+    const id = remoteSessionIdRef.current;
+    remoteSessionIdRef.current = null;
+    setRemoteSessionId(null);
+    setRemotePhoneCount(0);
+    setRemoteScanCount(0);
+    setRemoteError('');
+    if (notifyServer && id) {
+      closeScanSession(id);
+    }
+  }, []);
+
+  const startRemoteSession = useCallback(async () => {
+    stopRemoteSession(true);
+    setRemoteConnecting(true);
+    setRemoteError('');
+    setShowRemoteModal(true);
+
+    try {
+      const session = await createScanSession();
+      const { sessionId } = session;
+      remoteSessionIdRef.current = sessionId;
+      setRemoteSessionId(sessionId);
+
+      const es = new EventSource(getScanSessionStreamUrl(sessionId));
+      eventSourceRef.current = es;
+
+      es.addEventListener('connected', (evt) => {
+        try {
+          const data = JSON.parse(evt.data);
+          setRemotePhoneCount(Number(data.phoneCount) || 0);
+          setRemoteError('');
+        } catch { /* ignore */ }
+      });
+
+      es.addEventListener('phone-status', (evt) => {
+        try {
+          const data = JSON.parse(evt.data);
+          setRemotePhoneCount(Number(data.phoneCount) || 0);
+        } catch { /* ignore */ }
+      });
+
+      es.addEventListener('scan', (evt) => {
+        try {
+          const data = JSON.parse(evt.data);
+          if (data.status === 'OK' && data.product) {
+            const outcome = processLookupResult(data.product, 'ĐT quét');
+            playScanBeep(outcome.ok ? 'success' : 'error');
+            if (outcome.ok) setRemoteScanCount((c) => c + 1);
+          } else {
+            playScanBeep('error');
+            setToast({ type: 'error', message: data.error || `Không nhận diện được mã "${data.normalizedCode || data.rawCode}"` });
+          }
+        } catch { /* ignore */ }
+      });
+
+      es.addEventListener('session-closed', () => {
+        es.close();
+        if (eventSourceRef.current === es) {
+          eventSourceRef.current = null;
+          remoteSessionIdRef.current = null;
+          setRemoteSessionId(null);
+          setRemotePhoneCount(0);
+        }
+      });
+
+      es.onerror = () => {
+        setRemoteError('Mất kết nối tạm thời với máy chủ — đang tự kết nối lại...');
+      };
+    } catch (err) {
+      setRemoteError(err?.response?.data?.message || 'Không thể tạo phiên kết nối điện thoại');
+    } finally {
+      setRemoteConnecting(false);
+    }
+  }, [processLookupResult, stopRemoteSession]);
+
+  const handleOpenRemote = () => {
+    if (remoteSessionId) {
+      setShowRemoteModal(true);
+    } else {
+      startRemoteSession();
+    }
   };
+
+  // Tự đóng phiên quét điện thoại khi rời trang /sales (tránh điện thoại quét mà PC không còn nghe)
+  useEffect(() => () => {
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
+    const id = remoteSessionIdRef.current;
+    if (id) {
+      remoteSessionIdRef.current = null;
+      closeScanSession(id, { keepalive: true });
+    }
+  }, []);
 
   const handleCheckout = async (payload) => {
     setCheckingOut(true);
+    const warrantyCount = payload.items.filter((i) => Number(i.warrantyMonths) > 0).length;
     try {
       await createSalesOrder(payload);
-      setToast({ type: 'success', message: 'Thanh toán thành công — đã trừ tồn kho' });
+      setToast({
+        type: 'success',
+        message: warrantyCount > 0
+          ? `Thanh toán thành công — đã trừ tồn kho và kích hoạt bảo hành cho ${warrantyCount} mặt hàng`
+          : 'Thanh toán thành công — đã trừ tồn kho',
+      });
+      cartRef.current = [];
       setCart([]);
+      setProductRefreshKey((k) => k + 1);
       loadRecent();
     } catch (err) {
       setToast({ type: 'error', message: err?.response?.data?.message || 'Có lỗi xảy ra' });
@@ -624,18 +992,60 @@ function Sales() {
     }
   };
 
+  const remotePairUrl = remoteSessionId ? buildRemoteScannerPageUrl(remoteSessionId) : '';
+
   return (
     <div>
       <div className="page-header">
         <div>
           <h1>Bán hàng (POS)</h1>
-          <p className="page-subtitle">Tìm nhanh sản phẩm, thêm vào giỏ, hỗ trợ bảo hành và QR chuyển khoản.</p>
+          <p className="page-subtitle">Quét mã vạch bằng súng quét, camera hoặc điện thoại — tự kích hoạt bảo hành ngay lúc thanh toán.</p>
         </div>
       </div>
 
+      {remoteSessionId && !showRemoteModal && (
+        <div className={`remote-active-bar ${remotePhoneCount > 0 ? 'is-connected' : 'is-waiting'}`}>
+          <div className="remote-active-info">
+            <span className="remote-status-dot" />
+            <SmartphoneIcon size={16} />
+            <span>
+              {remotePhoneCount > 0
+                ? <><strong>Điện thoại quét đang kết nối</strong> ({remotePhoneCount} máy · {remoteScanCount} lượt quét)</>
+                : <><strong>Đang chờ điện thoại</strong> quét mã ghép đôi</>}
+            </span>
+          </div>
+          <div className="remote-active-actions">
+            <button type="button" className="btn-secondary btn-sm" onClick={() => setShowRemoteModal(true)}>
+              Hiện mã QR
+            </button>
+            <button
+              type="button"
+              className="btn-link btn-link-danger"
+              onClick={() => stopRemoteSession(true)}
+            >
+              Ngắt kết nối
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="pos-grid">
-        <ProductSearchPanel onAddToCart={addToCart} />
-        <CartPanel cart={cart} setCart={setCart} onCheckout={handleCheckout} checkingOut={checkingOut} />
+        <ProductSearchPanel
+          onAddToCart={addToCart}
+          onScanCode={(code) => handleScanLookup(code, { playAudio: true })}
+          onOpenCamera={() => setShowCameraScanner(true)}
+          onOpenRemote={handleOpenRemote}
+          remoteActive={Boolean(remoteSessionId)}
+          remotePhoneCount={remotePhoneCount}
+          refreshKey={productRefreshKey}
+        />
+        <CartPanel
+          cart={cart}
+          setCart={setCart}
+          onCheckout={handleCheckout}
+          checkingOut={checkingOut}
+          onToast={setToast}
+        />
       </div>
 
       <div className="panel" style={{ marginTop: 22 }}>
@@ -683,6 +1093,32 @@ function Sales() {
           </table>
         )}
       </div>
+
+      {showCameraScanner && (
+        <BarcodeScannerModal
+          mode="continuous"
+          title="Quét mã vạch thêm vào giỏ"
+          subtitle="Quét liên tiếp mã vạch sản phẩm hoặc mã QR cửa hàng — hàng có bảo hành sẽ tự nạp sẵn thời hạn."
+          onDetected={(code) => handleScanLookup(code, { playAudio: false })}
+          onClose={() => setShowCameraScanner(false)}
+        />
+      )}
+
+      {showRemoteModal && (
+        <RemoteScannerPairModal
+          pairUrl={remotePairUrl}
+          phoneCount={remotePhoneCount}
+          remoteScanCount={remoteScanCount}
+          connecting={remoteConnecting}
+          error={remoteError}
+          onRefreshSession={startRemoteSession}
+          onDisconnect={() => {
+            stopRemoteSession(true);
+            setShowRemoteModal(false);
+          }}
+          onMinimize={() => setShowRemoteModal(false)}
+        />
+      )}
 
       {viewingOrderId && <OrderDetailModal orderId={viewingOrderId} onClose={() => setViewingOrderId(null)} onChanged={loadRecent} />}
       {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}

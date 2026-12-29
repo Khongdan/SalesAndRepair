@@ -4,8 +4,51 @@
  * KHÔNG nằm ở đây — được thực hiện trong inventory.service.js kèm transaction.
  */
 const { sql, getPool } = require('../config/db');
+const ApiError = require('../utils/apiError');
+const { normalizeScanCode, normalizeBarcodeInput, parseWarrantyMonths } = require('../utils/barcode');
+
+let barcodeColumnsEnsured = false;
+
+/**
+ * Tự động bổ sung cột Barcode, DefaultWarrantyMonths và unique index
+ * UX_Products_Barcode nếu database cũ chưa chạy migration 007.
+ * An toàn (idempotent), chỉ chạy 1 lần mỗi vòng đời tiến trình.
+ */
+async function ensureProductBarcodeColumns() {
+  if (barcodeColumnsEnsured) return;
+  const pool = await getPool();
+  await pool.request().query(`
+    IF NOT EXISTS (
+      SELECT 1 FROM sys.columns
+      WHERE object_id = OBJECT_ID('Products') AND name = 'Barcode'
+    )
+    BEGIN
+      ALTER TABLE Products ADD Barcode NVARCHAR(100) NULL;
+    END;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM sys.columns
+      WHERE object_id = OBJECT_ID('Products') AND name = 'DefaultWarrantyMonths'
+    )
+    BEGIN
+      ALTER TABLE Products ADD DefaultWarrantyMonths INT NOT NULL
+        CONSTRAINT DF_Products_DefaultWarrantyMonths DEFAULT 0
+        CONSTRAINT CK_Products_DefaultWarrantyMonths CHECK (DefaultWarrantyMonths >= 0);
+    END;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM sys.indexes
+      WHERE object_id = OBJECT_ID('Products') AND name = 'UX_Products_Barcode'
+    )
+    BEGIN
+      CREATE UNIQUE INDEX UX_Products_Barcode ON Products(Barcode) WHERE Barcode IS NOT NULL;
+    END;
+  `);
+  barcodeColumnsEnsured = true;
+}
 
 async function listProducts({ page = 1, pageSize = 20, search = '', categoryId, status } = {}) {
+  await ensureProductBarcodeColumns();
   const pool = await getPool();
   const offset = (page - 1) * pageSize;
 
@@ -15,7 +58,7 @@ async function listProducts({ page = 1, pageSize = 20, search = '', categoryId, 
     .input('pageSize', sql.Int, pageSize)
     .input('search', sql.NVarChar(150), `%${search}%`);
 
-  let where = 'WHERE (p.ProductName LIKE @search OR p.ProductCode LIKE @search)';
+  let where = 'WHERE (p.ProductName LIKE @search OR p.ProductCode LIKE @search OR p.Barcode LIKE @search)';
   if (categoryId) {
     request.input('categoryId', sql.Int, categoryId);
     where += ' AND p.CategoryID = @categoryId';
@@ -26,9 +69,9 @@ async function listProducts({ page = 1, pageSize = 20, search = '', categoryId, 
   }
 
   const result = await request.query(`
-    SELECT p.ProductID, p.ProductCode, p.ProductName, p.CategoryID, c.CategoryName,
+    SELECT p.ProductID, p.ProductCode, p.Barcode, p.ProductName, p.CategoryID, c.CategoryName,
            p.Brand, p.Model, p.ImportPrice, p.SalePrice, p.Quantity, p.MinStock,
-           p.Unit, p.Description, p.ImageURL, p.Location, p.Status, p.CreatedAt
+           p.DefaultWarrantyMonths, p.Unit, p.Description, p.ImageURL, p.Location, p.Status, p.CreatedAt
     FROM Products p
     LEFT JOIN Categories c ON c.CategoryID = p.CategoryID
     ${where}
@@ -37,7 +80,7 @@ async function listProducts({ page = 1, pageSize = 20, search = '', categoryId, 
   `);
 
   const countRequest = pool.request().input('search', sql.NVarChar(150), `%${search}%`);
-  let countWhere = 'WHERE (ProductName LIKE @search OR ProductCode LIKE @search)';
+  let countWhere = 'WHERE (ProductName LIKE @search OR ProductCode LIKE @search OR Barcode LIKE @search)';
   if (categoryId) {
     countRequest.input('categoryId', sql.Int, categoryId);
     countWhere += ' AND CategoryID = @categoryId';
@@ -52,14 +95,15 @@ async function listProducts({ page = 1, pageSize = 20, search = '', categoryId, 
 }
 
 async function findById(productId) {
+  await ensureProductBarcodeColumns();
   const pool = await getPool();
   const result = await pool
     .request()
     .input('productId', sql.Int, productId)
     .query(`
-      SELECT p.ProductID, p.ProductCode, p.ProductName, p.CategoryID, c.CategoryName,
+      SELECT p.ProductID, p.ProductCode, p.Barcode, p.ProductName, p.CategoryID, c.CategoryName,
              p.Brand, p.Model, p.ImportPrice, p.SalePrice, p.Quantity, p.MinStock,
-             p.Unit, p.Description, p.ImageURL, p.Location, p.Status, p.CreatedAt, p.UpdatedAt
+             p.DefaultWarrantyMonths, p.Unit, p.Description, p.ImageURL, p.Location, p.Status, p.CreatedAt, p.UpdatedAt
       FROM Products p
       LEFT JOIN Categories c ON c.CategoryID = p.CategoryID
       WHERE p.ProductID = @productId
@@ -68,6 +112,7 @@ async function findById(productId) {
 }
 
 async function findByCode(productCode) {
+  await ensureProductBarcodeColumns();
   const pool = await getPool();
   const result = await pool
     .request()
@@ -76,21 +121,65 @@ async function findByCode(productCode) {
   return result.recordset[0] || null;
 }
 
+async function findByBarcode(barcode, excludeProductId = null) {
+  await ensureProductBarcodeColumns();
+  const normalized = normalizeBarcodeInput(barcode);
+  if (!normalized) return null;
+  const pool = await getPool();
+  const req = pool.request().input('barcode', sql.NVarChar(100), normalized);
+  let extra = '';
+  if (excludeProductId) {
+    req.input('excludeId', sql.Int, excludeProductId);
+    extra = ' AND ProductID <> @excludeId';
+  }
+  const result = await req.query(`
+    SELECT ProductID, ProductCode, ProductName, Barcode
+    FROM Products
+    WHERE Barcode = @barcode${extra}
+  `);
+  return result.recordset[0] || null;
+}
+
+/**
+ * Tra cứu sản phẩm theo mã vừa quét (mã vạch 1D, mã SP nội bộ, hoặc URL mã QR cửa hàng).
+ * Ưu tiên khớp chính xác Barcode trước ProductCode.
+ * Trả về cả sản phẩm hết hàng / ngừng kinh doanh để tầng gọi tự phân loại thông báo rõ ràng.
+ */
+async function findByScanCode(rawCode) {
+  await ensureProductBarcodeColumns();
+  const code = normalizeScanCode(rawCode);
+  if (!code) return null;
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('code', sql.NVarChar(100), code)
+    .query(`
+      SELECT TOP 1
+             p.ProductID, p.ProductCode, p.Barcode, p.ProductName, p.CategoryID, c.CategoryName,
+             p.Brand, p.Model, p.ImportPrice, p.SalePrice, p.Quantity, p.MinStock,
+             p.DefaultWarrantyMonths, p.Unit, p.Description, p.ImageURL, p.Location, p.Status
+      FROM Products p
+      LEFT JOIN Categories c ON c.CategoryID = p.CategoryID
+      WHERE p.Barcode = @code OR p.ProductCode = @code
+      ORDER BY CASE WHEN p.Barcode = @code THEN 0 ELSE 1 END, p.ProductID DESC
+    `);
+  return result.recordset[0] || null;
+}
+
 /**
  * Dữ liệu công khai cho trang quét mã QR (không cần đăng nhập) — khách hàng
  * bất kỳ quét mã dán trên xe/máy đều xem được. CHỈ trả về các trường an
- * toàn để lộ ra ngoài: KHÔNG có ImportPrice (giá nhập, thông tin kinh doanh
- * nhạy cảm) và KHÔNG có số lượng tồn kho chính xác (chỉ có/hết hàng).
- * Chỉ trả sản phẩm đang ACTIVE — sản phẩm ngừng kinh doanh không hiện ra.
+ * toàn để lộ ra ngoài: KHÔNG có ImportPrice và KHÔNG có số lượng tồn kho chính xác.
  */
 async function findPublicByCode(productCode) {
+  await ensureProductBarcodeColumns();
   const pool = await getPool();
   const result = await pool
     .request()
     .input('productCode', sql.NVarChar(30), productCode)
     .query(`
       SELECT p.ProductCode, p.ProductName, p.Brand, p.Model, p.SalePrice,
-             p.Unit, p.Description, p.ImageURL, c.CategoryName,
+             p.DefaultWarrantyMonths, p.Unit, p.Description, p.ImageURL, c.CategoryName,
              CASE WHEN p.Quantity > 0 THEN 1 ELSE 0 END AS InStock
       FROM Products p
       LEFT JOIN Categories c ON c.CategoryID = p.CategoryID
@@ -127,11 +216,25 @@ async function generateProductCode() {
   return `SP${String(nextNumber).padStart(3, '0')}`;
 }
 
+async function assertBarcodeUnique(barcode, excludeProductId = null) {
+  if (!barcode) return;
+  const conflict = await findByBarcode(barcode, excludeProductId);
+  if (conflict) {
+    throw new ApiError(
+      409,
+      `Mã vạch "${barcode}" đã được gán cho sản phẩm ${conflict.ProductCode} — ${conflict.ProductName}`,
+    );
+  }
+}
+
 async function createProduct(p) {
+  await ensureProductBarcodeColumns();
+  const barcode = normalizeBarcodeInput(p.barcode);
+  const defaultWarrantyMonths = parseWarrantyMonths(p.defaultWarrantyMonths, p.hasWarranty);
+  await assertBarcodeUnique(barcode, null);
+
   const pool = await getPool();
-  // Thử tối đa 5 lần phòng trường hợp đụng độ mã do 2 người tạo cùng lúc
-  // (race condition) — ProductCode có ràng buộc UNIQUE ở DB nên lần lặp
-  // sau sẽ tự sinh mã mới lớn hơn.
+  // Thử tối đa 5 lần phòng trường hợp đụng độ ProductCode do 2 người tạo cùng lúc.
   let lastError;
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const productCode = await generateProductCode();
@@ -139,6 +242,7 @@ async function createProduct(p) {
       const result = await pool
         .request()
         .input('productCode', sql.NVarChar(30), productCode)
+        .input('barcode', sql.NVarChar(100), barcode)
         .input('productName', sql.NVarChar(150), p.productName)
         .input('categoryId', sql.Int, p.categoryId || null)
         .input('brand', sql.NVarChar(100), p.brand || null)
@@ -147,24 +251,27 @@ async function createProduct(p) {
         .input('salePrice', sql.Decimal(18, 2), p.salePrice || 0)
         .input('quantity', sql.Int, p.quantity || 0)
         .input('minStock', sql.Int, p.minStock || 0)
+        .input('defaultWarrantyMonths', sql.Int, defaultWarrantyMonths)
         .input('unit', sql.NVarChar(20), p.unit || 'Cái')
         .input('description', sql.NVarChar(1000), p.description || null)
         .input('imageUrl', sql.NVarChar(500), p.imageUrl || null)
         .input('location', sql.NVarChar(100), p.location || null)
         .query(`
           INSERT INTO Products
-            (ProductCode, ProductName, CategoryID, Brand, Model, ImportPrice, SalePrice,
-             Quantity, MinStock, Unit, Description, ImageURL, Location)
+            (ProductCode, Barcode, ProductName, CategoryID, Brand, Model, ImportPrice, SalePrice,
+             Quantity, MinStock, DefaultWarrantyMonths, Unit, Description, ImageURL, Location)
           OUTPUT INSERTED.ProductID
           VALUES
-            (@productCode, @productName, @categoryId, @brand, @model, @importPrice, @salePrice,
-             @quantity, @minStock, @unit, @description, @imageUrl, @location)
+            (@productCode, @barcode, @productName, @categoryId, @brand, @model, @importPrice, @salePrice,
+             @quantity, @minStock, @defaultWarrantyMonths, @unit, @description, @imageUrl, @location)
         `);
       return result.recordset[0].ProductID;
     } catch (err) {
-      // Lỗi vi phạm UNIQUE constraint của SQL Server có số 2627/2601 — thử lại với mã mới.
-      const isDuplicateCode = err?.number === 2627 || err?.number === 2601;
-      if (!isDuplicateCode) throw err;
+      const isDuplicate = err?.number === 2627 || err?.number === 2601;
+      if (!isDuplicate) throw err;
+      if (String(err.message || '').includes('UX_Products_Barcode')) {
+        throw new ApiError(409, `Mã vạch "${barcode}" đã tồn tại trên sản phẩm khác`);
+      }
       lastError = err;
     }
   }
@@ -172,30 +279,45 @@ async function createProduct(p) {
 }
 
 async function updateProduct(productId, p) {
+  await ensureProductBarcodeColumns();
+  const barcode = normalizeBarcodeInput(p.barcode);
+  const defaultWarrantyMonths = parseWarrantyMonths(p.defaultWarrantyMonths, p.hasWarranty);
+  await assertBarcodeUnique(barcode, productId);
+
   const pool = await getPool();
-  await pool
-    .request()
-    .input('productId', sql.Int, productId)
-    .input('productName', sql.NVarChar(150), p.productName)
-    .input('categoryId', sql.Int, p.categoryId || null)
-    .input('brand', sql.NVarChar(100), p.brand || null)
-    .input('model', sql.NVarChar(100), p.model || null)
-    .input('importPrice', sql.Decimal(18, 2), p.importPrice || 0)
-    .input('salePrice', sql.Decimal(18, 2), p.salePrice || 0)
-    .input('minStock', sql.Int, p.minStock || 0)
-    .input('unit', sql.NVarChar(20), p.unit || 'Cái')
-    .input('description', sql.NVarChar(1000), p.description || null)
-    .input('imageUrl', sql.NVarChar(500), p.imageUrl || null)
-    .input('location', sql.NVarChar(100), p.location || null)
-    .input('status', sql.NVarChar(20), p.status || 'ACTIVE')
-    .query(`
-      UPDATE Products
-      SET ProductName = @productName, CategoryID = @categoryId, Brand = @brand, Model = @model,
-          ImportPrice = @importPrice, SalePrice = @salePrice, MinStock = @minStock, Unit = @unit,
-          Description = @description, ImageURL = @imageUrl, Location = @location, Status = @status,
-          UpdatedAt = SYSDATETIME()
-      WHERE ProductID = @productId
-    `);
+  try {
+    await pool
+      .request()
+      .input('productId', sql.Int, productId)
+      .input('barcode', sql.NVarChar(100), barcode)
+      .input('productName', sql.NVarChar(150), p.productName)
+      .input('categoryId', sql.Int, p.categoryId || null)
+      .input('brand', sql.NVarChar(100), p.brand || null)
+      .input('model', sql.NVarChar(100), p.model || null)
+      .input('importPrice', sql.Decimal(18, 2), p.importPrice || 0)
+      .input('salePrice', sql.Decimal(18, 2), p.salePrice || 0)
+      .input('minStock', sql.Int, p.minStock || 0)
+      .input('defaultWarrantyMonths', sql.Int, defaultWarrantyMonths)
+      .input('unit', sql.NVarChar(20), p.unit || 'Cái')
+      .input('description', sql.NVarChar(1000), p.description || null)
+      .input('imageUrl', sql.NVarChar(500), p.imageUrl || null)
+      .input('location', sql.NVarChar(100), p.location || null)
+      .input('status', sql.NVarChar(20), p.status || 'ACTIVE')
+      .query(`
+        UPDATE Products
+        SET Barcode = @barcode, ProductName = @productName, CategoryID = @categoryId, Brand = @brand, Model = @model,
+            ImportPrice = @importPrice, SalePrice = @salePrice, MinStock = @minStock,
+            DefaultWarrantyMonths = @defaultWarrantyMonths, Unit = @unit,
+            Description = @description, ImageURL = @imageUrl, Location = @location, Status = @status,
+            UpdatedAt = SYSDATETIME()
+        WHERE ProductID = @productId
+      `);
+  } catch (err) {
+    if ((err?.number === 2627 || err?.number === 2601) && String(err.message || '').includes('UX_Products_Barcode')) {
+      throw new ApiError(409, `Mã vạch "${barcode}" đã tồn tại trên sản phẩm khác`);
+    }
+    throw err;
+  }
   // Lưu ý: Quantity KHÔNG được cập nhật trực tiếp qua endpoint này —
   // mọi thay đổi tồn kho phải đi qua module Inventory (nhập/xuất/điều chỉnh) để đảm bảo có lịch sử.
 }
@@ -209,9 +331,12 @@ async function softDeleteProduct(productId) {
 }
 
 module.exports = {
+  ensureProductBarcodeColumns,
   listProducts,
   findById,
   findByCode,
+  findByBarcode,
+  findByScanCode,
   findPublicByCode,
   listLowStock,
   generateProductCode,

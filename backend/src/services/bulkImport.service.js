@@ -12,6 +12,7 @@
 const { sql, getPool } = require('../config/db');
 const ApiError = require('../utils/apiError');
 const { mapRowByAliases, parseNumber, buildExcelTemplate } = require('../utils/importParser');
+const { normalizeBarcodeInput, parseHasWarrantyFlag, parseWarrantyMonths } = require('../utils/barcode');
 const productService = require('./product.service');
 const categoryService = require('./category.service');
 const inventoryService = require('./inventory.service');
@@ -30,6 +31,7 @@ const ENTITY_SPECS = {
     filename: 'mau-nhap-san-pham',
     aliases: {
       productCode: ['productCode', 'code', 'sku', 'Mã SP', 'Mã sản phẩm', 'Ma SP', 'Ma san pham'],
+      barcode: ['barcode', 'Barcode', 'Mã vạch', 'Ma vach', 'EAN', 'UPC'],
       productName: ['productName', 'name', 'Tên sản phẩm', 'Ten san pham', 'Tên hàng', 'San pham'],
       categoryName: ['categoryName', 'category', 'Danh mục', 'Danh muc', 'Loại', 'Nhom hang'],
       brand: ['brand', 'Thương hiệu', 'Thuong hieu', 'Hãng', 'Hang'],
@@ -38,12 +40,15 @@ const ENTITY_SPECS = {
       salePrice: ['salePrice', 'price', 'Giá bán', 'Gia ban', 'Đơn giá'],
       quantity: ['quantity', 'qty', 'stock', 'Số lượng', 'So luong', 'Tồn kho', 'Ton kho'],
       minStock: ['minStock', 'Tồn tối thiểu', 'Ton toi thieu', 'Mức tồn tối thiểu'],
+      hasWarranty: ['hasWarranty', 'Có bảo hành', 'Co bao hanh', 'Bảo hành?'],
+      defaultWarrantyMonths: ['defaultWarrantyMonths', 'warrantyMonths', 'Bảo hành (tháng)', 'Bao hanh (thang)', 'Bảo hành mặc định', 'Bảo hành mặc định (tháng)', 'Bao hanh'],
       unit: ['unit', 'Đơn vị', 'Don vi', 'Đơn vị tính', 'DVT'],
       location: ['location', 'Vị trí', 'Vi tri', 'Vị trí kho', 'Ke'],
       description: ['description', 'note', 'Mô tả', 'Mo ta', 'Ghi chú'],
     },
     columns: [
       { key: 'productCode', header: 'Mã SP (để trống tự sinh)', width: 22 },
+      { key: 'barcode', header: 'Mã vạch (tùy chọn)', width: 18 },
       { key: 'productName', header: 'Tên sản phẩm', width: 32 },
       { key: 'categoryName', header: 'Danh mục', width: 18 },
       { key: 'brand', header: 'Thương hiệu', width: 16 },
@@ -52,6 +57,7 @@ const ENTITY_SPECS = {
       { key: 'salePrice', header: 'Giá bán', width: 14 },
       { key: 'quantity', header: 'Số lượng', width: 12 },
       { key: 'minStock', header: 'Tồn tối thiểu', width: 14 },
+      { key: 'defaultWarrantyMonths', header: 'Bảo hành mặc định (tháng)', width: 22 },
       { key: 'unit', header: 'Đơn vị', width: 12 },
       { key: 'location', header: 'Vị trí kho', width: 14 },
       { key: 'description', header: 'Mô tả', width: 28 },
@@ -59,6 +65,7 @@ const ENTITY_SPECS = {
     sampleRows: [
       {
         productCode: '',
+        barcode: '8936000001021',
         productName: 'Nhớt Motul Silver 4T 10W40 0.8L',
         categoryName: 'Xe máy',
         brand: 'Motul',
@@ -67,23 +74,26 @@ const ENTITY_SPECS = {
         salePrice: 125000,
         quantity: 20,
         minStock: 5,
+        defaultWarrantyMonths: 0,
         unit: 'Chai',
         location: 'Kệ A1',
         description: 'Nhớt tổng hợp cho xe số',
       },
       {
         productCode: '',
-        productName: 'Săm xe đạp Kenda 26 inch',
-        categoryName: 'Xe đạp',
-        brand: 'Kenda',
-        model: 'Xe đạp thể thao 26"',
-        importPrice: 28000,
-        salePrice: 50000,
-        quantity: 30,
-        minStock: 8,
+        barcode: '8936000001076',
+        productName: 'Ắc quy khô GS 12V-5Ah',
+        categoryName: 'Xe máy',
+        brand: 'GS',
+        model: 'Wave, Future, Sirius',
+        importPrice: 250000,
+        salePrice: 380000,
+        quantity: 12,
+        minStock: 4,
+        defaultWarrantyMonths: 12,
         unit: 'Cái',
-        location: 'Kệ B2',
-        description: 'Van Mỹ 48mm',
+        location: 'Kệ A2',
+        description: 'Bảo hành chính hãng 12 tháng',
       },
     ],
   },
@@ -325,7 +335,15 @@ async function importProducts(rawRows, performedBy) {
         }
       }
 
+      const hasWarrantyFlag = parseHasWarrantyFlag(r.hasWarranty);
+      const barcode = normalizeBarcodeInput(r.barcode);
+      const defaultWarrantyMonths = parseWarrantyMonths(
+        parseNumber(r.defaultWarrantyMonths, 0),
+        hasWarrantyFlag,
+      );
+
       const payload = {
+        barcode,
         productName,
         categoryId,
         brand: String(r.brand || '').trim() || undefined,
@@ -334,6 +352,7 @@ async function importProducts(rawRows, performedBy) {
         salePrice: Math.max(0, parseNumber(r.salePrice, 0)),
         quantity: Math.max(0, parseNumber(r.quantity, 0)),
         minStock: Math.max(0, parseNumber(r.minStock, 0)),
+        defaultWarrantyMonths,
         unit: String(r.unit || '').trim() || 'Cái',
         location: String(r.location || '').trim() || undefined,
         description: String(r.description || '').trim() || undefined,
@@ -347,10 +366,18 @@ async function importProducts(rawRows, performedBy) {
           updated += 1;
           continue;
         }
+        await productService.ensureProductBarcodeColumns();
+        if (payload.barcode) {
+          const dupBarcode = await productService.findByBarcode(payload.barcode);
+          if (dupBarcode) {
+            throw new Error(`Mã vạch "${payload.barcode}" đã tồn tại ở sản phẩm ${dupBarcode.ProductCode}`);
+          }
+        }
         // Chèn mới với đúng mã SP người dùng cung cấp
         await pool
           .request()
           .input('productCode', sql.NVarChar(30), explicitCode)
+          .input('barcode', sql.NVarChar(100), payload.barcode)
           .input('productName', sql.NVarChar(150), payload.productName)
           .input('categoryId', sql.Int, payload.categoryId || null)
           .input('brand', sql.NVarChar(100), payload.brand || null)
@@ -359,16 +386,17 @@ async function importProducts(rawRows, performedBy) {
           .input('salePrice', sql.Decimal(18, 2), payload.salePrice)
           .input('quantity', sql.Int, payload.quantity)
           .input('minStock', sql.Int, payload.minStock)
+          .input('defaultWarrantyMonths', sql.Int, payload.defaultWarrantyMonths)
           .input('unit', sql.NVarChar(20), payload.unit)
           .input('description', sql.NVarChar(1000), payload.description || null)
           .input('location', sql.NVarChar(100), payload.location || null)
           .query(`
             INSERT INTO Products
-              (ProductCode, ProductName, CategoryID, Brand, Model, ImportPrice, SalePrice,
-               Quantity, MinStock, Unit, Description, Location)
+              (ProductCode, Barcode, ProductName, CategoryID, Brand, Model, ImportPrice, SalePrice,
+               Quantity, MinStock, DefaultWarrantyMonths, Unit, Description, Location)
             VALUES
-              (@productCode, @productName, @categoryId, @brand, @model, @importPrice, @salePrice,
-               @quantity, @minStock, @unit, @description, @location)
+              (@productCode, @barcode, @productName, @categoryId, @brand, @model, @importPrice, @salePrice,
+               @quantity, @minStock, @defaultWarrantyMonths, @unit, @description, @location)
           `);
         created += 1;
       } else {

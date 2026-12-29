@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-label="Quy trình mã vạch, tự động bảo hành và quét điện thoại từ xa">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="primary" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="430" rx="20" fill="url(#bg)"/>
+  <text x="560" y="44" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#0f172a">
+    Luồng bán hàng mã vạch &amp; kích hoạt bảo hành tự động
+  </text>
+  <text x="560" y="68" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" fill="#475569">
+    Quét mã bằng súng USB, camera trực tiếp hoặc biến điện thoại thành máy quét không dây cho máy tính ở quầy
+  </text>
+
+  <!-- Step 1 -->
+  <g filter="url(#shadow)">
+    <rect x="38" y="96" width="310" height="296" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  </g>
+  <rect x="58" y="114" width="34" height="34" rx="10" fill="url(#primary)"/>
+  <text x="75" y="137" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#ffffff">1</text>
+  <text x="104" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">Khai báo sản phẩm</text>
+  <text x="104" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">Chỉ thiết lập 1 lần khi thêm hàng</text>
+
+  <rect x="58" y="168" width="270" height="58" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="72" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#475569">Mã vạch sản phẩm (hoặc in tem mã SP)</text>
+  <g transform="translate(72, 198)" fill="#0f172a">
+    <rect x="0" y="0" width="3" height="18"/><rect x="5" y="0" width="1.5" height="18"/><rect x="9" y="0" width="4" height="18"/>
+    <rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3" height="18"/><rect x="26" y="0" width="1.5" height="18"/>
+    <rect x="30" y="0" width="3.5" height="18"/><rect x="36" y="0" width="2" height="18"/>
+  </g>
+  <text x="122" y="212" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#0f172a">8936000001076</text>
+
+  <rect x="58" y="238" width="270" height="66" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <rect x="72" y="253" width="16" height="16" rx="4" fill="#2563eb"/>
+  <path d="M76 261 l3 3 l5 -6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Sản phẩm có bảo hành</text>
+  <rect x="72" y="276" width="54" height="20" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="99" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8">3 th</text>
+  <rect x="132" y="276" width="54" height="20" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="159" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8">6 th</text>
+  <rect x="192" y="276" width="60" height="20" rx="10" fill="#2563eb"/>
+  <text x="222" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">12 th</text>
+
+  <rect x="58" y="314" width="270" height="58" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="72" y="328" width="16" height="16" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="96" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#334155">Không tích = Bán nhanh</text>
+  <text x="72" y="361" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#64748b">Nhớt, săm, phụ kiện tiêu hao → BH = 0</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="354" y1="244" x2="396" y2="244" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <g filter="url(#shadow)">
+    <rect x="405" y="96" width="310" height="296" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  </g>
+  <rect x="425" y="114" width="34" height="34" rx="10" fill="url(#amber)"/>
+  <text x="442" y="137" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#ffffff">2</text>
+  <text x="471" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">Quét bán hàng (POS)</text>
+  <text x="471" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">Linh hoạt 3 cách quét tại quầy</text>
+
+  <rect x="425" y="168" width="270" height="58" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="441" y="191" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Súng quét USB / Bluetooth</text>
+  <text x="441" y="211" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#64748b">Bóp cò (Enter) → nhảy thẳng vào giỏ</text>
+
+  <rect x="425" y="236" width="270" height="58" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="441" y="259" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Camera trực tiếp trên máy</text>
+  <text x="441" y="279" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#64748b">Quét mã vạch 1D &amp; QR, bật đèn flash</text>
+
+  <rect x="425" y="304" width="270" height="68" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="441" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">Điện thoại quét không dây → PC</text>
+  <text x="441" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#78350f">Quét QR ghép đôi 1 lần → điện thoại bắn</text>
+  <text x="441" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#78350f">sản phẩm sang giỏ máy tính tức thì (SSE)</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="721" y1="244" x2="763" y2="244" stroke="#64748b" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 -->
+  <g filter="url(#shadow)">
+    <rect x="772" y="96" width="310" height="296" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  </g>
+  <rect x="792" y="114" width="34" height="34" rx="10" fill="url(#emerald)"/>
+  <text x="809" y="137" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#ffffff">3</text>
+  <text x="838" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">Thanh toán &amp; Bảo hành</text>
+  <text x="838" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">Tự động trừ kho &amp; tính ngày hết hạn</text>
+
+  <rect x="792" y="168" width="270" height="82" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="808" y="191" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#065f46">Hàng có bảo hành</text>
+  <text x="808" y="212" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#047857">• Tự điền số tháng BH mặc định</text>
+  <text x="808" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#047857">• Kích hoạt ngay khi bấm thanh toán</text>
+  <text x="808" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#065f46">• Nhắc nhẹ gắn SĐT nếu khách vãng lai</text>
+
+  <rect x="792" y="260" width="270" height="52" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="808" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Hàng không bảo hành</text>
+  <text x="808" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#64748b">Quét liên tiếp → thanh toán luôn, không chờ</text>
+
+  <rect x="792" y="322" width="270" height="50" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="808" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">In hóa đơn A6 + Tra cứu bảo hành</text>
+  <text x="808" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#3b82f6">Hiển thị ngày hết hạn BH &amp; QR chuyển khoản</text>
+</svg>

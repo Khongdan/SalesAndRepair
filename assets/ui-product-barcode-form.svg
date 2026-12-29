@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-label="Minh họa form thêm sản phẩm có ô tích bảo hành và in tem mã vạch 1D / QR">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <filter id="sh3" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="440" rx="20" fill="url(#bg3)"/>
+
+  <!-- Left Card: Product Form -->
+  <g filter="url(#sh3)">
+    <rect x="38" y="32" width="590" height="376" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  </g>
+  <text x="64" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#0f172a">Thêm / Sửa sản phẩm</text>
+  <line x1="38" y1="84" x2="628" y2="84" stroke="#e2e8f0"/>
+
+  <!-- Barcode Field -->
+  <text x="64" y="110" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Mã vạch (tùy chọn)</text>
+  <rect x="64" y="118" width="446" height="36" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="78" y="141" font-family="Consolas, monospace" font-size="13.5" font-weight="600" fill="#0f172a">8936000001076</text>
+  <rect x="518" y="118" width="84" height="36" rx="9" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="560" y="141" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">📷 Quét</text>
+
+  <!-- Product Name -->
+  <text x="64" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Tên sản phẩm *</text>
+  <rect x="64" y="184" width="538" height="36" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="78" y="207" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">Ắc quy xe máy (bình khô) GS 12V-5Ah</text>
+
+  <!-- Warranty Checkbox Card -->
+  <rect x="64" y="236" width="538" height="110" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="82" y="254" width="18" height="18" rx="5" fill="#2563eb"/>
+  <path d="M86 263 l3.5 3.5 l6 -7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="110" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#1e3a8a">Sản phẩm có bảo hành</text>
+
+  <text x="82" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#334155">Thời hạn mặc định (tháng)</text>
+  <rect x="82" y="302" width="120" height="30" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="96" y="322" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#0f172a">12</text>
+
+  <text x="224" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#475569">Chọn nhanh:</text>
+  <rect x="224" y="302" width="70" height="28" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="259" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#334155">3 tháng</text>
+  <rect x="302" y="302" width="70" height="28" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="337" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#334155">6 tháng</text>
+  <rect x="380" y="302" width="78" height="28" rx="14" fill="#2563eb"/>
+  <text x="419" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">12 tháng</text>
+
+  <!-- Submit Buttons -->
+  <rect x="424" y="360" width="78" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="463" y="380" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#334155">Hủy</text>
+  <rect x="510" y="360" width="92" height="32" rx="8" fill="#2563eb"/>
+  <text x="556" y="380" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Lưu lại</text>
+
+  <!-- Right Card: Barcode / QR Label Print Modal -->
+  <g filter="url(#sh3)">
+    <rect x="660" y="32" width="422" height="376" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  </g>
+  <text x="686" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#0f172a">In tem mã sản phẩm</text>
+  <line x1="660" y1="84" x2="1082" y2="84" stroke="#e2e8f0"/>
+
+  <!-- Tab Switcher -->
+  <rect x="758" y="100" width="226" height="36" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <text x="815" y="123" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748b">Mã QR</text>
+  <rect x="870" y="104" width="110" height="28" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="925" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#2563eb">Mã vạch 1D</text>
+
+  <!-- Printable Sticker Preview -->
+  <rect x="706" y="152" width="330" height="176" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="871" y="178" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="14" font-weight="700" fill="#0f172a">Ắc quy xe máy (bình khô) GS</text>
+  <g transform="translate(744, 192)" fill="#111111">
+    <rect x="0" y="0" width="4" height="62"/><rect x="7" y="0" width="2" height="62"/><rect x="12" y="0" width="6" height="62"/>
+    <rect x="22" y="0" width="2" height="62"/><rect x="27" y="0" width="4" height="62"/><rect x="35" y="0" width="3" height="62"/>
+    <rect x="42" y="0" width="6" height="62"/><rect x="52" y="0" width="2" height="62"/><rect x="58" y="0" width="5" height="62"/>
+    <rect x="67" y="0" width="2" height="62"/><rect x="73" y="0" width="4" height="62"/><rect x="81" y="0" width="6" height="62"/>
+    <rect x="91" y="0" width="2" height="62"/><rect x="97" y="0" width="4" height="62"/><rect x="105" y="0" width="2" height="62"/>
+    <rect x="111" y="0" width="6" height="62"/><rect x="121" y="0" width="3" height="62"/><rect x="128" y="0" width="2" height="62"/>
+    <rect x="134" y="0" width="5" height="62"/><rect x="143" y="0" width="3" height="62"/><rect x="150" y="0" width="6" height="62"/>
+    <rect x="160" y="0" width="2" height="62"/><rect x="166" y="0" width="4" height="62"/><rect x="174" y="0" width="3" height="62"/>
+    <rect x="181" y="0" width="6" height="62"/><rect x="191" y="0" width="2" height="62"/><rect x="197" y="0" width="4" height="62"/>
+    <rect x="205" y="0" width="5" height="62"/><rect x="214" y="0" width="2" height="62"/><rect x="220" y="0" width="4" height="62"/>
+    <rect x="228" y="0" width="6" height="62"/><rect x="238" y="0" width="2" height="62"/><rect x="244" y="0" width="5" height="62"/>
+  </g>
+  <text x="871" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#111111">8936000001076</text>
+  <text x="871" y="298" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="15" font-weight="700" fill="#0f172a">380.000 đ</text>
+  <text x="871" y="316" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="12" fill="#334155">Bảo hành: 12 tháng</text>
+
+  <!-- Action Buttons -->
+  <rect x="734" y="352" width="132" height="36" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="800" y="374" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">🖨 In tem mã vạch</text>
+  <rect x="876" y="352" width="132" height="36" rx="9" fill="#2563eb"/>
+  <text x="942" y="374" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">⬇ Tải ảnh PNG</text>
+</svg>

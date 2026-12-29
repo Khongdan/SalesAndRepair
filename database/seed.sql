@@ -73,17 +73,17 @@ GO
 /* ---------- 5. Sản phẩm (đã gộp chung Sản phẩm + Linh kiện thành 1 danh sách) ---------- */
 -- SP001-005: hàng "sản phẩm" trước đây. SP006-010: hàng "linh kiện" trước đây
 -- (ImportPrice/SalePrice/Location giữ nguyên, "Loại linh kiện" cũ nay quản lý qua CategoryID).
-INSERT INTO Products (ProductCode, ProductName, CategoryID, Brand, Model, ImportPrice, SalePrice, Quantity, MinStock, Unit, Description, Location, Status) VALUES
-('SP001', N'Lốp xe máy Honda Wave (bộ trước + sau)', 1, 'IRC',   N'Wave, Wave RSX, Wave Alpha', 550000, 750000, 10, 3, N'Bộ', N'Lốp không săm',        NULL, 'ACTIVE'),
-('SP002', N'Nhớt động cơ Motul 10W40',              1, 'Motul', N'Dùng chung xe số/tay côn',    85000,  120000, 30, 10, N'Chai', N'Nhớt tổng hợp bán phần', NULL, 'ACTIVE'),
-('SP003', N'Bugi NGK',                              1, 'NGK',   N'Dùng chung nhiều dòng xe máy',  25000,  40000, 50, 15, N'Cái', N'Bugi chính hãng',      NULL, 'ACTIVE'),
-('SP004', N'Gương xe máy chống chói',               2, 'OEM',   N'Dùng chung nhiều dòng xe',      30000,  55000, 40, 10, N'Cặp', N'Gương chiếu hậu',      NULL, 'ACTIVE'),
-('SP005', N'Lốp xe đạp 26 inch',                    3, 'Kenda', N'26 inch - thể thao/địa hình',  120000, 180000, 20, 5, N'Cái', N'Lốp gai địa hình',     NULL, 'ACTIVE'),
-('SP006', N'Bố thắng đĩa trước',       1, 'OEM', N'Honda Wave, Wave RSX, Wave Alpha',    60000,  120000, 25, 8, N'Bộ', N'Bố thắng đĩa',            N'Kệ A1', 'ACTIVE'),
-('SP007', N'Ắc quy xe máy (bình khô)', 1, 'GS',  N'Dùng chung nhiều dòng xe máy',        250000, 380000, 15, 5, N'Cái', N'Ắc quy khô',              N'Kệ A2', 'ACTIVE'),
-('SP008', N'Dây curoa xe ga',          1, 'OEM', N'Honda Air Blade, Vision, Lead',       90000,  150000, 20, 6, N'Cái', N'Dây curoa truyền động',   N'Kệ B1', 'ACTIVE'),
-('SP009', N'Bộ nhông sên dĩa',         1, 'DID', N'Yamaha Exciter, Sirius',              320000, 480000, 10, 3, N'Bộ', N'Nhông sên dĩa',           N'Kệ C1', 'ACTIVE'),
-('SP010', N'Săm xe đạp 26 inch',       3, 'OEM', N'26 inch - xe đạp phổ thông/địa hình', 25000,  45000,  30, 10, N'Cái', N'Săm xe đạp',              N'Kệ A3', 'ACTIVE');
+INSERT INTO Products (ProductCode, Barcode, ProductName, CategoryID, Brand, Model, ImportPrice, SalePrice, Quantity, MinStock, DefaultWarrantyMonths, Unit, Description, Location, Status) VALUES
+('SP001', '8936000001014', N'Lốp xe máy Honda Wave (bộ trước + sau)', 1, 'IRC',   N'Wave, Wave RSX, Wave Alpha', 550000, 750000, 10, 3,  6, N'Bộ',   N'Lốp không săm',        NULL, 'ACTIVE'),
+('SP002', '8936000001021', N'Nhớt động cơ Motul 10W40',              1, 'Motul', N'Dùng chung xe số/tay côn',    85000,  120000, 30, 10, 0, N'Chai', N'Nhớt tổng hợp bán phần', NULL, 'ACTIVE'),
+('SP003', '8936000001038', N'Bugi NGK',                              1, 'NGK',   N'Dùng chung nhiều dòng xe máy',  25000,  40000, 50, 15, 0, N'Cái',  N'Bugi chính hãng',      NULL, 'ACTIVE'),
+('SP004', NULL,            N'Gương xe máy chống chói',               2, 'OEM',   N'Dùng chung nhiều dòng xe',      30000,  55000, 40, 10, 0, N'Cặp',  N'Gương chiếu hậu',      NULL, 'ACTIVE'),
+('SP005', '8936000001052', N'Lốp xe đạp 26 inch',                    3, 'Kenda', N'26 inch - thể thao/địa hình',  120000, 180000, 20, 5,  3, N'Cái',  N'Lốp gai địa hình',     NULL, 'ACTIVE'),
+('SP006', NULL,            N'Bố thắng đĩa trước',       1, 'OEM', N'Honda Wave, Wave RSX, Wave Alpha',    60000,  120000, 25, 8,  0, N'Bộ',   N'Bố thắng đĩa',            N'Kệ A1', 'ACTIVE'),
+('SP007', '8936000001076', N'Ắc quy xe máy (bình khô)', 1, 'GS',  N'Dùng chung nhiều dòng xe máy',        250000, 380000, 15, 5, 12, N'Cái',  N'Ắc quy khô',              N'Kệ A2', 'ACTIVE'),
+('SP008', NULL,            N'Dây curoa xe ga',          1, 'OEM', N'Honda Air Blade, Vision, Lead',       90000,  150000, 20, 6,  3, N'Cái',  N'Dây curoa truyền động',   N'Kệ B1', 'ACTIVE'),
+('SP009', '8936000001090', N'Bộ nhông sên dĩa',         1, 'DID', N'Yamaha Exciter, Sirius',              320000, 480000, 10, 3,  6, N'Bộ',   N'Nhông sên dĩa',           N'Kệ C1', 'ACTIVE'),
+('SP010', NULL,            N'Săm xe đạp 26 inch',       3, 'OEM', N'26 inch - xe đạp phổ thông/địa hình', 25000,  45000,  30, 10, 0, N'Cái',  N'Săm xe đạp',              N'Kệ A3', 'ACTIVE');
 GO
 
 /* ---------- 6. Repair Services (bảng giá công sửa chữa) ---------- */

@@ -3831,3 +3831,517 @@ button, input, select, textarea, optgroup {
   padding-top: 8px;
   border-top: 1px dashed #ccc;
 }
+
+
+/* =====================================================================
+   BARCODE, AUTO-WARRANTY & CAMERA / REMOTE SCANNER
+   ===================================================================== */
+.barcode-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.barcode-input-row input {
+  flex: 1;
+}
+
+.barcode-sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+.warranty-toggle-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.warranty-toggle-box.is-enabled {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+}
+
+.warranty-checkbox-label {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.warranty-checkbox-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.warranty-checkbox-label span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.warranty-months-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  padding-top: 4px;
+}
+
+.warranty-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.warranty-presets-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.warranty-preset-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-pill {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.preset-pill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.preset-pill.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.warranty-toggle-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+  flex-basis: 100%;
+  line-height: 1.45;
+}
+
+.barcode-canvas-frame {
+  padding: 14px 18px;
+  background: #ffffff;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.barcode-canvas-frame canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pos-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pos-barcode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.pos-warranty-chip {
+  padding: 1px 7px;
+  font-size: 11px;
+}
+
+.cart-warranty-tag {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+.cart-warranty-tag.is-on {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.pos-warranty-warning {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--color-warning-border);
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pos-warranty-warning-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pos-warranty-warning-row svg {
+  color: var(--color-warning);
+  flex-shrink: 0;
+}
+
+.pos-warranty-warning-row span {
+  flex: 1;
+  min-width: 180px;
+  line-height: 1.4;
+}
+
+.quick-customer-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quick-customer-form input {
+  flex: 1;
+  min-width: 130px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+/* ---------- Camera Barcode View & Modal ---------- */
+.barcode-scanner-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scanner-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+
+.scanner-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scanner-stage {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid var(--color-border-strong);
+}
+
+.scanner-reader-el {
+  width: 100%;
+}
+
+.scanner-reader-el video {
+  width: 100% !important;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.scanner-overlay-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.9);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.scanner-overlay-error p {
+  margin: 0;
+  max-width: 360px;
+  color: #fecaca;
+}
+
+.scanner-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.scanner-control-active {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary-soft) !important;
+  color: var(--color-primary) !important;
+}
+
+.scanner-manual-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.scanner-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--color-border);
+  font-size: 13.5px;
+}
+
+.scanner-feedback.is-ok {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.scanner-feedback.is-error {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.scanner-feedback-title {
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.scanner-feedback-sub {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.scanner-counter {
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+
+/* ---------- Remote Phone-to-PC Pairing & Active Bar ---------- */
+.remote-pair-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.remote-pair-status {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--color-border);
+}
+
+.remote-pair-status.is-waiting {
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.remote-pair-status.is-connected {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.remote-pair-status.is-disconnected {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.remote-pair-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-danger);
+  text-align: center;
+}
+
+.remote-pair-url-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remote-pair-steps {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  align-self: stretch;
+}
+
+.remote-active-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  font-size: 13.5px;
+}
+
+.remote-active-bar.is-connected {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+}
+
+.remote-active-bar.is-waiting {
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+}
+
+.remote-active-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remote-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+
+.remote-active-bar.is-connected .remote-status-dot {
+  background: var(--color-success);
+}
+
+.remote-active-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Dedicated Phone Remote Scanner Page ---------- */
+.remote-scanner-page {
+  padding: 14px;
+  align-items: flex-start;
+}
+
+.remote-scanner-shell {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.remote-scan-history {
+  border-top: 1px solid var(--color-border);
+  padding-top: 10px;
+}
+
+.remote-scan-history-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  margin-bottom: 8px;
+}
+
+.remote-scan-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.remote-scan-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-size: 13px;
+}
+
+.remote-scan-history li.is-error {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+}
+
+.remote-scan-history li small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+.remote-history-bh {
+  color: var(--color-primary);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.remote-history-time {
+  font-size: 11px;
+  color: var(--color-muted);
+  white-space: nowrap;
+}

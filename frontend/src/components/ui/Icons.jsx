@@ -414,3 +414,44 @@ export const TableIcon = (p) => (
   </Svg>
 );
 
+export const BarcodeIcon = (p) => (
+  <Svg {...p}>
+    <path d="M3 5v14" />
+    <path d="M7 5v14" />
+    <path d="M10 5v14" />
+    <path d="M14 5v14" />
+    <path d="M17 5v14" />
+    <path d="M21 5v14" />
+  </Svg>
+);
+
+export const SmartphoneIcon = (p) => (
+  <Svg {...p}>
+    <rect x="6" y="2" width="12" height="20" rx="2.5" />
+    <line x1="12" y1="18" x2="12.01" y2="18" />
+  </Svg>
+);
+
+export const FlashIcon = (p) => (
+  <Svg {...p}>
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </Svg>
+);
+
+export const SwitchCameraIcon = (p) => (
+  <Svg {...p}>
+    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+    <path d="M16 16h5v5" />
+  </Svg>
+);
+
+export const LinkIcon = (p) => (
+  <Svg {...p}>
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </Svg>
+);
+
+

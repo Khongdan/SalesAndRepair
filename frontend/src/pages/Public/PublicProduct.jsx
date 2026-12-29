@@ -89,7 +89,7 @@ function PublicProduct() {
               <span className="public-card-price">{Number(product.SalePrice).toLocaleString('vi-VN')} đ</span>
             </div>
 
-            {(product.Brand || product.Model || product.Unit) && (
+            {(product.Brand || product.Model || product.Unit || Number(product.DefaultWarrantyMonths) > 0) && (
               <div className="public-specs">
                 {product.Brand && (
                   <div className="public-card-row"><span>Thương hiệu</span><strong>{product.Brand}</strong></div>
@@ -99,6 +99,9 @@ function PublicProduct() {
                 )}
                 {product.Unit && (
                   <div className="public-card-row"><span>Đơn vị tính</span><strong>{product.Unit}</strong></div>
+                )}
+                {Number(product.DefaultWarrantyMonths) > 0 && (
+                  <div className="public-card-row"><span>Bảo hành mặc định</span><strong>{product.DefaultWarrantyMonths} tháng</strong></div>
                 )}
               </div>
             )}

@@ -35,6 +35,7 @@ const storeSettingsRoutes = require('./routes/storeSettings.routes');
 const uploadRoutes = require('./routes/upload.routes');
 const importRoutes = require('./routes/import.routes');
 const publicRoutes = require('./routes/public.routes');
+const scanSessionRoutes = require('./routes/scanSession.routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -98,6 +99,7 @@ apiRouter.use('/store-settings', storeSettingsRoutes);
 apiRouter.use('/uploads', uploadRoutes);
 apiRouter.use('/imports', importRoutes);
 apiRouter.use('/public', publicRoutes);
+apiRouter.use('/scan-sessions', scanSessionRoutes);
 
 app.use('/api', apiRouter);
 if (APP_BASE_PATH) {

@@ -27,6 +27,18 @@ const getLowStockProducts = asyncHandler(async (req, res) => {
   return success(res, items, 'Lấy danh sách sản phẩm sắp hết hàng thành công');
 });
 
+const lookupProductByCode = asyncHandler(async (req, res) => {
+  const rawCode = req.query.code;
+  if (!rawCode || !String(rawCode).trim()) {
+    throw new ApiError(400, 'Vui lòng nhập hoặc quét mã sản phẩm / mã vạch');
+  }
+  const product = await productService.findByScanCode(rawCode);
+  if (!product) {
+    throw new ApiError(404, `Không tìm thấy sản phẩm với mã "${String(rawCode).trim()}"`);
+  }
+  return success(res, product, 'Tra cứu sản phẩm thành công');
+});
+
 /**
  * Tạo sản phẩm mới. Quantity ban đầu (nếu có) là tồn kho khởi tạo —
  * không tạo InventoryTransactions cho lần khởi tạo này vì đây chưa phải
@@ -66,6 +78,7 @@ module.exports = {
   getProducts,
   getProductById,
   getLowStockProducts,
+  lookupProductByCode,
   createProduct,
   updateProduct,
   deleteProduct,

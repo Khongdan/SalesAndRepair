@@ -14,6 +14,7 @@ router.use(authenticate);
 
 router.get('/', productController.getProducts);
 router.get('/low-stock', productController.getLowStockProducts);
+router.get('/lookup', productController.lookupProductByCode);
 router.get('/:id', productController.getProductById);
 router.post('/', authorize('ADMIN', 'MANAGER', 'WAREHOUSE'), validateCreateProduct, productController.createProduct);
 router.put('/:id', authorize('ADMIN', 'MANAGER', 'WAREHOUSE'), validateUpdateProduct, productController.updateProduct);
