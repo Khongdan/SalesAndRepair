@@ -152,3 +152,83 @@ test('dọn phiên hết hạn TTL tự đóng kết nối và xóa phiên quá 
   assert.equal(mgr.getSessionInfo(sessionId), null);
   assert.equal(pc.isEnded(), true);
 });
+
+test('submitScan kiểm tra lại trạng thái PC SAU khi lookupProduct hoàn tất để chặn bíp xanh giả', async () => {
+  let pcRef = null;
+  const mgr = createScanSessionManager({
+    autoCleanup: false,
+    lookupProduct: async () => {
+      // Giả lập PC ngắt kết nối đúng lúc đang truy vấn DB
+      pcRef.emit('close');
+      return {
+        ProductID: 7, ProductCode: 'SP007', ProductName: 'Ắc quy GS', Status: 'ACTIVE', Quantity: 5, DefaultWarrantyMonths: 12,
+      };
+    },
+  });
+  const { sessionId } = mgr.createSession();
+  pcRef = createMockRes();
+  mgr.attachSseClient(sessionId, pcRef);
+
+  const res = await mgr.submitScan(sessionId, { rawCode: 'SP007', phoneId: 'p1' });
+  assert.equal(res.status, 'PC_DISCONNECTED');
+  assert.equal(res.found, false);
+  assert.equal(res.product, null);
+  assert.equal(mgr.getSessionInfo(sessionId).recentScans.length, 0);
+});
+
+test('submitScan trả về null nếu phiên bị đóng trong lúc đang lookupProduct', async () => {
+  let mgr;
+  let sid;
+  mgr = createScanSessionManager({
+    autoCleanup: false,
+    lookupProduct: async () => {
+      mgr.closeSession(sid, 'user_closed');
+      return { ProductID: 7, ProductCode: 'SP007', ProductName: 'Ắc quy GS', Status: 'ACTIVE', Quantity: 5 };
+    },
+  });
+  sid = mgr.createSession().sessionId;
+  const pc = createMockRes();
+  mgr.attachSseClient(sid, pc);
+
+  const res = await mgr.submitScan(sid, { rawCode: 'SP007', phoneId: 'p1' });
+  assert.equal(res, null);
+});
+
+test('phonePing khi không có PC SSE KHÔNG gia hạn TTL của phiên mồ côi', () => {
+  let fakeNow = 1_000_000;
+  const mgr = createScanSessionManager({
+    autoCleanup: false,
+    ttlMs: 5_000,
+    now: () => fakeNow,
+  });
+  const { sessionId } = mgr.createSession();
+
+  fakeNow += 3_000;
+  mgr.recordPhonePing(sessionId, { phoneId: 'p1', status: 'connected' });
+
+  fakeNow += 3_000; // tổng 6s > 5s TTL kể từ lúc tạo, không có PC nào kết nối
+  mgr.pruneExpired();
+
+  assert.equal(mgr.getSessionInfo(sessionId), null);
+});
+
+test('submitScan cắt ngắn rawCode quá dài và giới hạn số điện thoại trong 1 phiên', async () => {
+  const mgr = createScanSessionManager({
+    autoCleanup: false,
+    maxPhonesPerSession: 2,
+    lookupProduct: async () => null,
+  });
+  const { sessionId } = mgr.createSession();
+  const pc = createMockRes();
+  mgr.attachSseClient(sessionId, pc);
+
+  mgr.recordPhonePing(sessionId, { phoneId: 'p1', status: 'connected' });
+  mgr.recordPhonePing(sessionId, { phoneId: 'p2', status: 'connected' });
+  const ping3 = mgr.recordPhonePing(sessionId, { phoneId: 'p3', status: 'connected' });
+  assert.equal(ping3.phoneCount, 2);
+
+  const hugeCode = 'X'.repeat(2000);
+  const res = await mgr.submitScan(sessionId, { rawCode: hugeCode, phoneId: 'p3' });
+  assert.ok(res.rawCode.length <= 500);
+  assert.ok(res.normalizedCode.length <= 500);
+});

@@ -26,6 +26,8 @@ function QRCodeModal({
   const barcodeCanvasRef = useRef(null);
   const [activeTab, setActiveTab] = useState('qr'); // 'qr' | 'barcode'
   const [publicUrl, setPublicUrl] = useState('');
+  const [renderedBarcode, setRenderedBarcode] = useState('');
+  const [barcodeFallbackNote, setBarcodeFallbackNote] = useState('');
 
   const barcodeValue = (barcode && String(barcode).trim()) || code;
 
@@ -39,46 +41,48 @@ function QRCodeModal({
   }, [itemType, code, activeTab]);
 
   useEffect(() => {
-    if (activeTab === 'barcode' && barcodeCanvasRef.current && barcodeValue) {
+    if (activeTab !== 'barcode' || !barcodeCanvasRef.current || !barcodeValue) return;
+    const opts = {
+      format: 'CODE128',
+      width: 2.1,
+      height: 76,
+      displayValue: true,
+      fontSize: 15,
+      margin: 12,
+      background: '#ffffff',
+      lineColor: '#111111',
+    };
+    try {
+      JsBarcode(barcodeCanvasRef.current, barcodeValue, opts);
+      setRenderedBarcode(barcodeValue);
+      setBarcodeFallbackNote('');
+    } catch {
       try {
-        JsBarcode(barcodeCanvasRef.current, barcodeValue, {
-          format: 'CODE128',
-          width: 2.1,
-          height: 76,
-          displayValue: true,
-          fontSize: 15,
-          margin: 12,
-          background: '#ffffff',
-          lineColor: '#111111',
-        });
+        JsBarcode(barcodeCanvasRef.current, code, opts);
+        setRenderedBarcode(code);
+        setBarcodeFallbackNote(`Mã vạch chứa ký tự ngoài chuẩn Code-128, đã chuyển sang mã SP "${code}".`);
       } catch {
-        // Fallback nếu chuỗi chứa ký tự ngoài ASCII chuẩn Code128
-        JsBarcode(barcodeCanvasRef.current, code, {
-          format: 'CODE128',
-          width: 2.1,
-          height: 76,
-          displayValue: true,
-          fontSize: 15,
-          margin: 12,
-          background: '#ffffff',
-          lineColor: '#111111',
-        });
+        setRenderedBarcode('');
+        setBarcodeFallbackNote('Không thể tạo mã vạch 1D từ chuỗi ký tự này — vui lòng dùng tab Mã QR.');
       }
     }
   }, [activeTab, barcodeValue, code]);
 
   const activeCanvas = () => (activeTab === 'qr' ? qrCanvasRef.current : barcodeCanvasRef.current);
+  const effectiveBarcode = renderedBarcode || code;
 
   const handleDownload = () => {
+    if (activeTab === 'barcode' && !renderedBarcode) return;
     const canvas = activeCanvas();
     if (!canvas) return;
     const link = document.createElement('a');
-    link.download = activeTab === 'qr' ? `qr-${code}.png` : `barcode-${barcodeValue}.png`;
+    link.download = activeTab === 'qr' ? `qr-${code}.png` : `barcode-${effectiveBarcode}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   };
 
   const handlePrint = () => {
+    if (activeTab === 'barcode' && !renderedBarcode) return;
     const canvas = activeCanvas();
     if (!canvas) return;
     const dataUrl = canvas.toDataURL('image/png');
@@ -86,7 +90,7 @@ function QRCodeModal({
     if (!printWindow) return;
 
     const safeName = escapeHtml(name || '');
-    const safeCode = escapeHtml(activeTab === 'qr' ? code : barcodeValue);
+    const safeCode = escapeHtml(activeTab === 'qr' ? code : effectiveBarcode);
     const priceText = salePrice !== undefined && salePrice !== null
       ? `${Number(salePrice).toLocaleString('vi-VN')} đ`
       : '';
@@ -109,6 +113,8 @@ function QRCodeModal({
     `);
     printWindow.document.close();
   };
+
+  const canExport = activeTab === 'qr' || Boolean(renderedBarcode);
 
   return (
     <Modal title={`Tem mã — ${name || code}`} onClose={onClose} width={440}>
@@ -150,8 +156,13 @@ function QRCodeModal({
               <canvas ref={barcodeCanvasRef} />
             </div>
             <div className="qr-code-meta mono">
-              {barcode ? `Mã vạch sản phẩm: ${barcodeValue}` : `Mã vạch nội bộ từ mã SP: ${barcodeValue}`}
+              {renderedBarcode
+                ? (barcode && renderedBarcode === String(barcode).trim()
+                  ? `Mã vạch sản phẩm: ${renderedBarcode}`
+                  : `Mã vạch nội bộ từ mã SP: ${renderedBarcode}`)
+                : 'Không thể mã hóa 1D'}
             </div>
+            {barcodeFallbackNote && <p className="remote-pair-error">{barcodeFallbackNote}</p>}
             <p className="qr-code-hint">
               Dùng dán cho phụ tùng rời không có mã vạch hãng — quét nhanh bằng súng quét USB hoặc camera điện thoại tại POS.
             </p>
@@ -159,11 +170,11 @@ function QRCodeModal({
         )}
 
         <div className="form-actions" style={{ width: '100%', justifyContent: 'center' }}>
-          <button type="button" className="btn-secondary" onClick={handlePrint}>
+          <button type="button" className="btn-secondary" onClick={handlePrint} disabled={!canExport}>
             <PrinterIcon size={15} />
             <span>{activeTab === 'qr' ? 'In mã QR' : 'In tem mã vạch'}</span>
           </button>
-          <button type="button" className="btn-primary" onClick={handleDownload}>
+          <button type="button" className="btn-primary" onClick={handleDownload} disabled={!canExport}>
             <DownloadIcon size={15} />
             <span>Tải ảnh PNG</span>
           </button>

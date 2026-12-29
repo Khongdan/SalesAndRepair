@@ -8,6 +8,9 @@
 USE SalesRepairDB;
 GO
 
+SET QUOTED_IDENTIFIER ON;
+GO
+
 IF NOT EXISTS (
     SELECT 1 FROM sys.columns
     WHERE object_id = OBJECT_ID('Products') AND name = 'Barcode'

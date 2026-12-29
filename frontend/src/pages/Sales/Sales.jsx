@@ -62,7 +62,7 @@ function ProductSearchPanel({
   const [search, setSearch] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [lookingUp, setLookingUp] = useState(false);
+  const lookingUpRef = useRef(false);
   const searchInputRef = useRef(null);
   const debounceRef = useRef(null);
 
@@ -79,16 +79,16 @@ function ProductSearchPanel({
   const handleKeyDown = async (e) => {
     if (e.key !== 'Enter') return;
     const code = extractScanCode(search);
-    if (!code) return;
+    if (!code || lookingUpRef.current) return;
     e.preventDefault();
     clearTimeout(debounceRef.current);
-    setLookingUp(true);
+    lookingUpRef.current = true;
     try {
       await onScanCode(code);
       setSearch('');
       searchInputRef.current?.focus();
     } finally {
-      setLookingUp(false);
+      lookingUpRef.current = false;
     }
   };
 
@@ -129,7 +129,6 @@ function ProductSearchPanel({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={lookingUp}
           autoFocus
         />
       </div>
@@ -769,6 +768,8 @@ function Sales() {
 
   const eventSourceRef = useRef(null);
   const remoteSessionIdRef = useRef(null);
+  const mountedRef = useRef(true);
+  const sessionGenRef = useRef(0);
 
   useEffect(() => {
     cartRef.current = cart;
@@ -870,6 +871,7 @@ function Sales() {
   }, [processLookupResult]);
 
   const stopRemoteSession = useCallback((notifyServer = true) => {
+    sessionGenRef.current += 1;
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
       eventSourceRef.current = null;
@@ -887,6 +889,7 @@ function Sales() {
 
   const startRemoteSession = useCallback(async () => {
     stopRemoteSession(true);
+    const myGen = sessionGenRef.current;
     setRemoteConnecting(true);
     setRemoteError('');
     setShowRemoteModal(true);
@@ -894,6 +897,13 @@ function Sales() {
     try {
       const session = await createScanSession();
       const { sessionId } = session;
+
+      // Nếu người dùng đã bấm "Mã mới" lần nữa, ngắt kết nối hoặc rời trang trong lúc chờ API
+      if (!mountedRef.current || sessionGenRef.current !== myGen) {
+        closeScanSession(sessionId, { keepalive: true });
+        return;
+      }
+
       remoteSessionIdRef.current = sessionId;
       setRemoteSessionId(sessionId);
 
@@ -936,16 +946,33 @@ function Sales() {
           remoteSessionIdRef.current = null;
           setRemoteSessionId(null);
           setRemotePhoneCount(0);
+          setRemoteScanCount(0);
+          setRemoteError('Phiên kết nối đã hết hạn hoặc bị đóng. Bấm "Mã mới" để tạo lại.');
         }
       });
 
       es.onerror = () => {
-        setRemoteError('Mất kết nối tạm thời với máy chủ — đang tự kết nối lại...');
+        if (eventSourceRef.current !== es) return;
+        if (es.readyState === EventSource.CLOSED) {
+          es.close();
+          eventSourceRef.current = null;
+          remoteSessionIdRef.current = null;
+          setRemoteSessionId(null);
+          setRemotePhoneCount(0);
+          setRemoteScanCount(0);
+          setRemoteError('Phiên kết nối đã hết hạn hoặc máy chủ vừa khởi động lại. Bấm "Mã mới" để kết nối lại.');
+        } else {
+          setRemoteError('Mất kết nối tạm thời với máy chủ — đang tự kết nối lại...');
+        }
       };
     } catch (err) {
-      setRemoteError(err?.response?.data?.message || 'Không thể tạo phiên kết nối điện thoại');
+      if (mountedRef.current && sessionGenRef.current === myGen) {
+        setRemoteError(err?.response?.data?.message || 'Không thể tạo phiên kết nối điện thoại');
+      }
     } finally {
-      setRemoteConnecting(false);
+      if (mountedRef.current && sessionGenRef.current === myGen) {
+        setRemoteConnecting(false);
+      }
     }
   }, [processLookupResult, stopRemoteSession]);
 
@@ -958,16 +985,21 @@ function Sales() {
   };
 
   // Tự đóng phiên quét điện thoại khi rời trang /sales (tránh điện thoại quét mà PC không còn nghe)
-  useEffect(() => () => {
-    if (eventSourceRef.current) {
-      eventSourceRef.current.close();
-      eventSourceRef.current = null;
-    }
-    const id = remoteSessionIdRef.current;
-    if (id) {
-      remoteSessionIdRef.current = null;
-      closeScanSession(id, { keepalive: true });
-    }
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      sessionGenRef.current += 1;
+      if (eventSourceRef.current) {
+        eventSourceRef.current.close();
+        eventSourceRef.current = null;
+      }
+      const id = remoteSessionIdRef.current;
+      if (id) {
+        remoteSessionIdRef.current = null;
+        closeScanSession(id, { keepalive: true });
+      }
+    };
   }, []);
 
   const handleCheckout = async (payload) => {

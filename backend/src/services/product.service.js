@@ -7,45 +7,69 @@ const { sql, getPool } = require('../config/db');
 const ApiError = require('../utils/apiError');
 const { normalizeScanCode, normalizeBarcodeInput, parseWarrantyMonths } = require('../utils/barcode');
 
-let barcodeColumnsEnsured = false;
+const ENSURE_BARCODE_COL_SQL = `
+  IF NOT EXISTS (
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID('Products') AND name = 'Barcode'
+  )
+  BEGIN
+    ALTER TABLE Products ADD Barcode NVARCHAR(100) NULL;
+  END;
+`;
+
+const ENSURE_WARRANTY_COL_SQL = `
+  IF NOT EXISTS (
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID('Products') AND name = 'DefaultWarrantyMonths'
+  )
+  BEGIN
+    ALTER TABLE Products ADD DefaultWarrantyMonths INT NOT NULL
+      CONSTRAINT DF_Products_DefaultWarrantyMonths DEFAULT 0
+      CONSTRAINT CK_Products_DefaultWarrantyMonths CHECK (DefaultWarrantyMonths >= 0);
+  END;
+`;
+
+const ENSURE_BARCODE_INDEX_SQL = `
+  IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE object_id = OBJECT_ID('Products') AND name = 'UX_Products_Barcode'
+  )
+  BEGIN
+    CREATE UNIQUE INDEX UX_Products_Barcode ON Products(Barcode) WHERE Barcode IS NOT NULL;
+  END;
+`;
 
 /**
- * Tự động bổ sung cột Barcode, DefaultWarrantyMonths và unique index
- * UX_Products_Barcode nếu database cũ chưa chạy migration 007.
- * An toàn (idempotent), chỉ chạy 1 lần mỗi vòng đời tiến trình.
+ * Tạo hàm tự động nâng cấp 2 cột Barcode/DefaultWarrantyMonths và filtered unique
+ * index qua 3 batch T-SQL tách biệt (tránh lỗi SQL Server biên dịch CREATE UNIQUE
+ * INDEX trước khi ALTER TABLE thêm cột Barcode), đồng thời dùng chung 1 promise
+ * cho các request khởi động đồng thời và tự thử lại nếu DB tạm thời lỗi.
  */
-async function ensureProductBarcodeColumns() {
-  if (barcodeColumnsEnsured) return;
-  const pool = await getPool();
-  await pool.request().query(`
-    IF NOT EXISTS (
-      SELECT 1 FROM sys.columns
-      WHERE object_id = OBJECT_ID('Products') AND name = 'Barcode'
-    )
-    BEGIN
-      ALTER TABLE Products ADD Barcode NVARCHAR(100) NULL;
-    END;
+function createBarcodeColumnsEnsurer(runQuery) {
+  let ensured = false;
+  let inFlight = null;
 
-    IF NOT EXISTS (
-      SELECT 1 FROM sys.columns
-      WHERE object_id = OBJECT_ID('Products') AND name = 'DefaultWarrantyMonths'
-    )
-    BEGIN
-      ALTER TABLE Products ADD DefaultWarrantyMonths INT NOT NULL
-        CONSTRAINT DF_Products_DefaultWarrantyMonths DEFAULT 0
-        CONSTRAINT CK_Products_DefaultWarrantyMonths CHECK (DefaultWarrantyMonths >= 0);
-    END;
-
-    IF NOT EXISTS (
-      SELECT 1 FROM sys.indexes
-      WHERE object_id = OBJECT_ID('Products') AND name = 'UX_Products_Barcode'
-    )
-    BEGIN
-      CREATE UNIQUE INDEX UX_Products_Barcode ON Products(Barcode) WHERE Barcode IS NOT NULL;
-    END;
-  `);
-  barcodeColumnsEnsured = true;
+  return function ensure() {
+    if (ensured) return Promise.resolve();
+    if (!inFlight) {
+      inFlight = (async () => {
+        await runQuery(ENSURE_BARCODE_COL_SQL);
+        await runQuery(ENSURE_WARRANTY_COL_SQL);
+        await runQuery(ENSURE_BARCODE_INDEX_SQL);
+        ensured = true;
+      })().catch((err) => {
+        inFlight = null;
+        throw err;
+      });
+    }
+    return inFlight;
+  };
 }
+
+const ensureProductBarcodeColumns = createBarcodeColumnsEnsurer(async (sqlText) => {
+  const pool = await getPool();
+  await pool.request().query(sqlText);
+});
 
 async function listProducts({ page = 1, pageSize = 20, search = '', categoryId, status } = {}) {
   await ensureProductBarcodeColumns();
@@ -148,7 +172,7 @@ async function findByBarcode(barcode, excludeProductId = null) {
 async function findByScanCode(rawCode) {
   await ensureProductBarcodeColumns();
   const code = normalizeScanCode(rawCode);
-  if (!code) return null;
+  if (!code || code.length > 100) return null;
   const pool = await getPool();
   const result = await pool
     .request()
@@ -331,6 +355,7 @@ async function softDeleteProduct(productId) {
 }
 
 module.exports = {
+  createBarcodeColumnsEnsurer,
   ensureProductBarcodeColumns,
   listProducts,
   findById,

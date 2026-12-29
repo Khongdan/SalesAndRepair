@@ -20,16 +20,8 @@ import {
   WarrantyIcon,
 } from '../../components/ui/Icons.jsx';
 
-function getOrCreatePhoneId() {
-  try {
-    const existing = sessionStorage.getItem('sr_remote_phone_id');
-    if (existing) return existing;
-    const id = `phone-${Math.random().toString(36).slice(2, 10)}`;
-    sessionStorage.setItem('sr_remote_phone_id', id);
-    return id;
-  } catch {
-    return `phone-${Math.random().toString(36).slice(2, 10)}`;
-  }
+function generateMountPhoneId() {
+  return `phone-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 const money = (n) => `${Number(n || 0).toLocaleString('vi-VN')} đ`;
@@ -42,56 +34,80 @@ const money = (n) => `${Number(n || 0).toLocaleString('vi-VN')} đ`;
 function RemoteScanner() {
   const { sessionId } = useParams();
   const { theme, toggleTheme } = useTheme();
-  const phoneIdRef = useRef(getOrCreatePhoneId());
+  const phoneIdRef = useRef('');
 
-  const [sessionStatus, setSessionStatus] = useState('loading'); // loading | active | expired
+  const [sessionStatus, setSessionStatus] = useState('loading'); // loading | active | expired | error
+  const [initError, setInitError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
   const [pcConnected, setPcConnected] = useState(true);
   const [lastResult, setLastResult] = useState(null);
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
     let active = true;
-    const phoneId = phoneIdRef.current;
+    // Sinh phoneId riêng cho mỗi lần mount để beacon disconnect của StrictMode mount 1
+    // không bao giờ xóa nhầm trạng thái kết nối của mount 2.
+    const mountPhoneId = generateMountPhoneId();
+    phoneIdRef.current = mountPhoneId;
 
-    async function init() {
-      try {
-        const info = await getScanSession(sessionId);
-        if (!active) return;
-        setSessionStatus('active');
-        setPcConnected(Boolean(info.pcConnected));
-        const ping = await pingScanSessionPhone(sessionId, { phoneId, status: 'connected' });
-        if (active && ping) setPcConnected(Boolean(ping.pcConnected));
-      } catch {
-        if (active) setSessionStatus('expired');
-      }
-    }
-
-    init();
-
-    const heartbeat = setInterval(async () => {
+    const pingConnected = async () => {
       if (!active) return;
       try {
-        const ping = await pingScanSessionPhone(sessionId, { phoneId, status: 'connected' });
+        const ping = await pingScanSessionPhone(sessionId, { phoneId: mountPhoneId, status: 'connected' });
         if (active && ping) setPcConnected(Boolean(ping.pcConnected));
       } catch (err) {
         if (active && err?.response?.status === 404) {
           setSessionStatus('expired');
         }
       }
-    }, 20000);
+    };
+
+    async function init() {
+      setSessionStatus('loading');
+      setInitError('');
+      try {
+        const info = await getScanSession(sessionId);
+        if (!active) return;
+        setSessionStatus('active');
+        setPcConnected(Boolean(info.pcConnected));
+        await pingConnected();
+      } catch (err) {
+        if (!active) return;
+        if (err?.response?.status === 404) {
+          setSessionStatus('expired');
+        } else {
+          setSessionStatus('error');
+          setInitError(err?.response?.data?.message || 'Không thể kết nối tới máy chủ. Kiểm tra lại Wi-Fi / Tailscale rồi thử lại.');
+        }
+      }
+    }
+
+    init();
+
+    const heartbeat = setInterval(pingConnected, 20000);
 
     const handlePageHide = () => {
-      sendPhoneDisconnectBeacon(sessionId, phoneId);
+      sendPhoneDisconnectBeacon(sessionId, mountPhoneId);
     };
+    const handleVisibilityOrShow = () => {
+      if (document.visibilityState === 'visible') {
+        pingConnected();
+      }
+    };
+
     window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handleVisibilityOrShow);
+    document.addEventListener('visibilitychange', handleVisibilityOrShow);
 
     return () => {
       active = false;
       clearInterval(heartbeat);
       window.removeEventListener('pagehide', handlePageHide);
-      sendPhoneDisconnectBeacon(sessionId, phoneId);
+      window.removeEventListener('pageshow', handleVisibilityOrShow);
+      document.removeEventListener('visibilitychange', handleVisibilityOrShow);
+      sendPhoneDisconnectBeacon(sessionId, mountPhoneId);
     };
-  }, [sessionId]);
+  }, [sessionId, retryTick]);
 
   const handleScan = async (normalizedCode, rawCode) => {
     try {
@@ -172,6 +188,15 @@ function RemoteScanner() {
             type="error"
             message="Phiên quét đã đóng hoặc hết hạn. Hãy bấm 'ĐT quét' trên máy tính ở trang Bán hàng để tạo mã QR mới."
           />
+        )}
+
+        {sessionStatus === 'error' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <StateBanner type="error" message={initError} />
+            <button type="button" className="btn-primary" onClick={() => setRetryTick((t) => t + 1)}>
+              Thử kết nối lại
+            </button>
+          </div>
         )}
 
         {sessionStatus === 'active' && (

@@ -19,8 +19,8 @@ const SUPPORTED_FORMATS = [
  *  - BarcodeScannerModal (POS quét trực tiếp & Form sản phẩm)
  *  - RemoteScanner (Trang điện thoại làm súng quét không dây cho máy tính)
  *
- * Hỗ trợ chống quét trùng cùng mã trong cooldownMs (mặc định 1.5 giây),
- * nút bật đèn flash (khi thiết bị hỗ trợ), đổi camera và nhập tay dự phòng.
+ * Tuần tự hóa stop() -> start() qua lifecycleChainRef và giữ biến isStarted cục bộ
+ * trong từng effect để an toàn tuyệt đối với React StrictMode double-mount và đổi camera.
  */
 function CameraBarcodeView({
   onScan,
@@ -32,12 +32,13 @@ function CameraBarcodeView({
   const reactId = useId();
   const containerId = `barcode-reader-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-  const scannerRef = useRef(null);
-  const startedRef = useRef(false);
+  const activeScannerRef = useRef(null);
+  const lifecycleChainRef = useRef(Promise.resolve());
   const lastScanRef = useRef({ code: '', at: 0 });
   const processingRef = useRef(false);
   const onScanRef = useRef(onScan);
   const pausedRef = useRef(paused);
+  const camerasRef = useRef([]);
 
   const [status, setStatus] = useState('starting'); // starting | active | error
   const [errorMsg, setErrorMsg] = useState('');
@@ -56,32 +57,39 @@ function CameraBarcodeView({
   }, [paused]);
 
   useEffect(() => {
+    camerasRef.current = cameras;
+  }, [cameras]);
+
+  useEffect(() => {
     let cancelled = false;
-    const scanner = new Html5Qrcode(containerId, {
-      formatsToSupport: SUPPORTED_FORMATS,
-      verbose: false,
-    });
-    scannerRef.current = scanner;
-    startedRef.current = false;
+    let localScanner = null;
+    let localStarted = false;
+
     setTorchSupported(false);
     setTorchOn(false);
 
-    async function stopSafe() {
-      if (!startedRef.current) return;
-      startedRef.current = false;
+    async function stopLocalScanner() {
+      const target = localScanner;
+      if (!target || !localStarted) return;
+      localStarted = false;
+      if (activeScannerRef.current === target) {
+        activeScannerRef.current = null;
+      }
       try {
-        await scanner.stop();
+        await target.stop();
       } catch {
         // ignore if already stopped
       }
       try {
-        scanner.clear();
+        target.clear();
       } catch {
         // ignore
       }
     }
 
-    async function start() {
+    const startTask = lifecycleChainRef.current.then(async () => {
+      if (cancelled) return;
+
       setStatus('starting');
       setErrorMsg('');
 
@@ -100,8 +108,18 @@ function CameraBarcodeView({
         return;
       }
 
-      const cameraConfig = cameraIdx >= 0 && cameras[cameraIdx]
-        ? cameras[cameraIdx].id
+      const hostEl = document.getElementById(containerId);
+      if (!hostEl || cancelled) return;
+
+      const scanner = new Html5Qrcode(containerId, {
+        formatsToSupport: SUPPORTED_FORMATS,
+        verbose: false,
+      });
+      localScanner = scanner;
+
+      const list = camerasRef.current;
+      const cameraConfig = cameraIdx >= 0 && list[cameraIdx]
+        ? list[cameraIdx].id
         : { facingMode: 'environment' };
 
       try {
@@ -140,16 +158,15 @@ function CameraBarcodeView({
           },
         );
 
+        localStarted = true;
         if (cancelled) {
-          startedRef.current = true;
-          await stopSafe();
+          await stopLocalScanner();
           return;
         }
 
-        startedRef.current = true;
+        activeScannerRef.current = scanner;
         setStatus('active');
 
-        // Kiểm tra hỗ trợ đèn flash (torch)
         try {
           const caps = scanner.getRunningTrackCameraCapabilities?.();
           const torch = caps?.torchFeature?.();
@@ -160,12 +177,12 @@ function CameraBarcodeView({
           // Thiết bị không hỗ trợ torch API
         }
 
-        // Liệt kê danh sách camera (nếu chưa có) để cho phép chuyển đổi
-        if (cameras.length === 0) {
+        if (camerasRef.current.length === 0) {
           Html5Qrcode.getCameras()
-            .then((list) => {
-              if (!cancelled && Array.isArray(list) && list.length > 1) {
-                setCameras(list);
+            .then((found) => {
+              if (!cancelled && Array.isArray(found) && found.length > 1) {
+                camerasRef.current = found;
+                setCameras(found);
               }
             })
             .catch(() => {});
@@ -182,19 +199,21 @@ function CameraBarcodeView({
           setErrorMsg('Không thể khởi động camera. Kiểm tra xem có ứng dụng khác đang dùng camera không, hoặc nhập mã thủ công bên dưới.');
         }
       }
-    }
+    });
 
-    start();
+    lifecycleChainRef.current = startTask.catch(() => {});
 
     return () => {
       cancelled = true;
-      stopSafe();
+      lifecycleChainRef.current = lifecycleChainRef.current
+        .then(() => stopLocalScanner())
+        .catch(() => {});
     };
   }, [containerId, cameraIdx, cooldownMs]);
 
   const handleToggleTorch = async () => {
-    const scanner = scannerRef.current;
-    if (!scanner || !startedRef.current) return;
+    const scanner = activeScannerRef.current;
+    if (!scanner) return;
     try {
       const torch = scanner.getRunningTrackCameraCapabilities?.()?.torchFeature?.();
       if (!torch || !torch.isSupported()) return;
