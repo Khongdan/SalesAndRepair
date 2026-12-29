@@ -10,10 +10,10 @@
      - Đã sao lưu (backup) dữ liệu thật cần giữ — xem database/backup/.
 
    CÁCH DÙNG (đúng thứ tự):
-     1. (Nếu có dữ liệu thật cần giữ) Backup trước — xem database/backup/README.md
+     1. (Nếu có dữ liệu thật cần giữ) Backup trước — xem database/backup/
      2. Chạy file này (reset-fresh-install.sql) để xóa và tạo lại database trắng.
      3. Chạy schema.sql để tạo toàn bộ bảng.
-     4. (Tùy chọn) Chạy seed.sql để có dữ liệu mẫu demo/kiểm thử.
+     4. Chạy seed.sql để khởi tạo khung hệ thống tối thiểu (Roles, UserID=1, StoreSettings trống — không có dữ liệu mẫu).
    ===================================================================== */
 
 USE master;
@@ -37,5 +37,5 @@ CREATE DATABASE SalesRepairDB;
 GO
 
 PRINT N'✅ Đã tạo database SalesRepairDB mới, trắng tinh.';
-PRINT N'   Bước tiếp theo: chạy schema.sql, rồi (tùy chọn) chạy seed.sql.';
+PRINT N'   Bước tiếp theo: chạy schema.sql, rồi chạy seed.sql để khởi tạo khung hệ thống tối thiểu.';
 GO

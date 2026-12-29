@@ -19,8 +19,9 @@ Phần mềm quản lý bán hàng (POS mã vạch, kích hoạt bảo hành t�
 ### 1. Chạy trực tiếp trên máy (Node.js + SQL Server)
 
 **Chuẩn bị Database (chạy 1 lần trên SQL Server):**
-- DB mới hoàn toàn: chạy `database/schema.sql`, sau đó (tùy chọn) `database/seed.sql`.
-- DB đã có từ trước: chạy thêm `database/migrations/007_add_product_barcode_warranty.sql` *(backend cũng tự kiểm tra và bổ sung cột khi khởi động)*.
+- DB mới hoàn toàn: chạy `database/schema.sql`, sau đó chạy `database/seed.sql` *(chỉ khởi tạo khung hệ thống tối thiểu, không chèn dữ liệu mẫu)*.
+- DB đã có từ trước muốn nâng cấp cột mới: chạy thêm `database/migrations/007_add_product_barcode_warranty.sql` *(backend cũng tự kiểm tra và bổ sung cột khi khởi động)*.
+- DB đang chạy muốn xóa sạch toàn bộ dữ liệu nghiệp vụ về trạng thái trắng: chạy `database/clear-data.sql`.
 
 **Cấu hình môi trường:**
 ```bash

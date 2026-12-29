@@ -79,7 +79,7 @@ $SQLCMD \
 echo "Schema loaded successfully."
 
 echo "========================================"
-echo " Loading seed.sql..."
+echo " Loading seed.sql (minimal system bootstrap)..."
 echo "========================================"
 
 $SQLCMD \
@@ -92,7 +92,7 @@ $SQLCMD \
     -d SalesRepairDB \
     -i /database/seed.sql
 
-echo "Seed data loaded successfully."
+echo "Minimal system bootstrap completed (no sample business data)."
 
 echo "========================================"
 echo " Database initialization completed."
