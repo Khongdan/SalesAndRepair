@@ -39,6 +39,8 @@ import {
   CheckIcon,
   CheckCircleIcon,
   AlertTriangleIcon,
+  ChevronDownIcon,
+  CloseIcon,
 } from '../../components/ui/Icons.jsx';
 
 const money = (n) => `${Number(n || 0).toLocaleString('vi-VN')} đ`;
@@ -50,31 +52,56 @@ const PAYMENT_METHODS = [
 ];
 const paymentMethodInfo = (value) => PAYMENT_METHODS.find((m) => m.value === value) || { icon: SplitIcon, label: value };
 
-function ProductSearchPanel({
+function ScanCommandPanel({
   onAddToCart,
   onScanCode,
   onOpenCamera,
   onOpenRemote,
   remoteActive,
   remotePhoneCount,
+  remoteScanCount,
   refreshKey,
+  manualOpen,
+  setManualOpen,
 }) {
   const [search, setSearch] = useState('');
   const [results, setResults] = useState([]);
+  const [totalAvailable, setTotalAvailable] = useState(0);
   const [loading, setLoading] = useState(false);
   const lookingUpRef = useRef(false);
   const searchInputRef = useRef(null);
   const debounceRef = useRef(null);
 
   useEffect(() => {
+    // Chỉ auto-focus trên máy tính có chuột/bàn phím (súng quét USB);
+    // tránh tự bật bàn phím ảo che nửa màn hình khi mở POS trên điện thoại.
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches) {
+      searchInputRef.current?.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    const trimmed = search.trim();
     setLoading(true);
     debounceRef.current = setTimeout(() => {
-      getProducts({ page: 1, pageSize: 20, search, status: 'ACTIVE' })
-        .then((res) => setResults(res.items))
+      // Nếu người dùng chủ động gõ tên/mã để tìm (không phải súng USB nhấn Enter ngay <220ms),
+      // tự động mở danh sách chọn thủ công để chọn nhanh.
+      if (trimmed.length > 0) {
+        setManualOpen(true);
+      }
+      getProducts({ page: 1, pageSize: 24, search: trimmed, status: 'ACTIVE' })
+        .then((res) => {
+          const items = Array.isArray(res?.items) ? res.items : [];
+          setResults(items);
+          if (!trimmed) {
+            setTotalAvailable(Number(res?.total ?? items.length) || items.length);
+          }
+        })
+        .catch(() => setResults([]))
         .finally(() => setLoading(false));
-    }, 260);
+    }, trimmed ? 220 : 0);
     return () => clearTimeout(debounceRef.current);
-  }, [search, refreshKey]);
+  }, [search, refreshKey, setManualOpen]);
 
   const handleKeyDown = async (e) => {
     if (e.key !== 'Enter') return;
@@ -86,94 +113,172 @@ function ProductSearchPanel({
     try {
       await onScanCode(code);
       setSearch('');
-      searchInputRef.current?.focus();
+      if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches) {
+        searchInputRef.current?.focus();
+      }
     } finally {
       lookingUpRef.current = false;
     }
   };
 
+  const handleClearSearch = () => {
+    setSearch('');
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches) {
+      searchInputRef.current?.focus();
+    }
+  };
+
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <h2><ProductsIcon size={17} /> Chọn sản phẩm</h2>
-        <div className="pos-panel-actions">
+    <section className="studio-banner pos-scan-banner" aria-label="Quét mã và chọn sản phẩm">
+      <div className="pos-scan-banner-top">
+        <div className="pos-scan-banner-copy">
+          <div className="studio-eyebrow">
+            <span className={`studio-eyebrow-dot ${remotePhoneCount > 0 ? 'is-live' : ''}`} />
+            <span>BÁN HÀNG NHANH · SCAN-FIRST</span>
+            {remotePhoneCount > 0 && (
+              <span className="studio-eyebrow-pill">ĐT đang kết nối ({remoteScanCount} lượt)</span>
+            )}
+          </div>
+          <h1>Quầy bán hàng (POS)</h1>
+          <p className="pos-scan-banner-sub">
+            Lia camera hoặc dùng súng quét để thêm hàng tức thì — mở danh sách thủ công khi gặp hàng chưa có mã.
+          </p>
+        </div>
+
+        <div className="pos-scan-cta-group">
           <button
             type="button"
-            className="btn-secondary btn-sm"
+            className="btn-primary pos-scan-hero-btn"
             onClick={onOpenCamera}
             title="Quét mã vạch / QR bằng camera máy này"
           >
-            <CameraIcon size={14} />
+            <CameraIcon size={17} />
             <span>Quét camera</span>
           </button>
           <button
             type="button"
-            className={`btn-secondary btn-sm ${remoteActive ? 'scanner-control-active' : ''}`}
+            className={`btn-secondary pos-remote-btn ${remoteActive ? 'scanner-control-active' : ''}`}
             onClick={onOpenRemote}
             title="Dùng camera điện thoại làm súng quét không dây cho máy tính"
           >
-            <SmartphoneIcon size={14} />
+            <SmartphoneIcon size={16} />
             <span>{remotePhoneCount > 0 ? `ĐT quét (${remotePhoneCount})` : 'ĐT quét'}</span>
           </button>
-          <span className="order-count">{results.length}</span>
         </div>
       </div>
 
-      <div className="search-input-wrap" style={{ marginBottom: 14 }}>
-        <SearchIcon size={16} />
-        <input
-          ref={searchInputRef}
-          className="pos-search"
-          style={{ marginBottom: 0 }}
-          placeholder="Quét mã vạch (Enter tự thêm) hoặc tìm tên / mã SP..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={handleKeyDown}
-          autoFocus
-        />
+      <div className="pos-command-row">
+        <div className="search-input-wrap pos-command-input-wrap">
+          <BarcodeIcon size={17} />
+          <input
+            ref={searchInputRef}
+            type="text"
+            enterKeyHint="search"
+            className="pos-search pos-command-input"
+            placeholder="Quét mã vạch (USB/QR) rồi Enter, hoặc gõ tên tìm hàng không mã..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
+          {search && (
+            <button
+              type="button"
+              className="pos-search-clear"
+              onClick={handleClearSearch}
+              aria-label="Xóa từ khóa tìm kiếm"
+            >
+              <CloseIcon size={14} />
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className={`pos-manual-toggle ${manualOpen ? 'is-open' : ''}`}
+          aria-expanded={manualOpen}
+          aria-controls="pos-manual-picker-drawer"
+          onClick={() => setManualOpen((v) => !v)}
+        >
+          <ProductsIcon size={16} />
+          <span>{manualOpen ? 'Thu gọn danh sách' : 'Chọn thủ công'}</span>
+          {totalAvailable > 0 && <span className="pos-manual-count">{totalAvailable}</span>}
+          <ChevronDownIcon size={16} className="pos-manual-chevron" />
+        </button>
       </div>
 
-      {loading && <StateBanner type="loading" />}
-      {!loading && results.length === 0 && <StateBanner type="empty" message="Không tìm thấy sản phẩm phù hợp" />}
-      {!loading && results.length > 0 && (
-        <ul className="pos-product-list">
-          {results.map((p) => (
-            <li key={p.ProductID}>
-              <div style={{ minWidth: 0 }}>
-                <strong>{p.ProductName}</strong>
-                <div className="pos-product-meta">
-                  <span className="code-pill">{p.ProductCode}</span>
-                  {p.Barcode && (
-                    <span className="pos-barcode-chip mono">
-                      <BarcodeIcon size={11} /> {p.Barcode}
-                    </span>
-                  )}
-                  {Number(p.DefaultWarrantyMonths) > 0 && (
-                    <span className="badge badge-primary pos-warranty-chip">
-                      <WarrantyIcon size={11} /> BH {p.DefaultWarrantyMonths} th
-                    </span>
-                  )}
-                  <span>Tồn: <strong className={p.Quantity <= p.MinStock ? 'low-stock' : ''}>{p.Quantity}</strong></span>
-                  <span className="pos-price-tag">{money(p.SalePrice)}</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn-secondary btn-sm"
-                disabled={p.Quantity <= 0}
-                onClick={() => onAddToCart(p)}
-              >
-                {p.Quantity <= 0 ? 'Hết hàng' : <><PlusIcon size={14} /> Thêm</>}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {manualOpen && (
+        <div id="pos-manual-picker-drawer" className="pos-manual-drawer">
+          <div className="pos-manual-drawer-head">
+            <div className="pos-manual-drawer-title">
+              <strong>
+                {search.trim()
+                  ? `Kết quả tìm "${search.trim()}" (${results.length})`
+                  : `Danh sách sản phẩm không cần quét mã (${results.length})`}
+              </strong>
+              <span>Chạm &quot;+ Thêm&quot; để đưa nhanh vào giỏ hàng</span>
+            </div>
+            <button
+              type="button"
+              className="btn-link pos-manual-collapse-link"
+              onClick={() => setManualOpen(false)}
+            >
+              Thu gọn
+            </button>
+          </div>
+
+          {loading && <StateBanner type="loading" />}
+          {!loading && results.length === 0 && (
+            <StateBanner type="empty" message="Không tìm thấy sản phẩm phù hợp" />
+          )}
+          {!loading && results.length > 0 && (
+            <ul className="pos-product-list pos-product-grid">
+              {results.map((p) => (
+                <li key={p.ProductID}>
+                  <div className="pos-product-info">
+                    <strong>{p.ProductName}</strong>
+                    <div className="pos-product-meta">
+                      <span className="code-pill">{p.ProductCode}</span>
+                      {p.Barcode && (
+                        <span className="pos-barcode-chip mono">
+                          <BarcodeIcon size={11} /> {p.Barcode}
+                        </span>
+                      )}
+                      {Number(p.DefaultWarrantyMonths) > 0 && (
+                        <span className="badge badge-primary pos-warranty-chip">
+                          <WarrantyIcon size={11} /> BH {p.DefaultWarrantyMonths} th
+                        </span>
+                      )}
+                      <span>Tồn: <strong className={p.Quantity <= p.MinStock ? 'low-stock' : ''}>{p.Quantity}</strong></span>
+                      <span className="pos-price-tag">{money(p.SalePrice)}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm pos-add-btn"
+                    disabled={p.Quantity <= 0}
+                    onClick={() => onAddToCart(p)}
+                  >
+                    {p.Quantity <= 0 ? 'Hết hàng' : <><PlusIcon size={14} /> Thêm</>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 
-function CartPanel({ cart, setCart, onCheckout, checkingOut, onToast }) {
+function CartPanel({
+  cart,
+  setCart,
+  onCheckout,
+  checkingOut,
+  onToast,
+  onOpenCamera,
+  onOpenManualPicker,
+}) {
   const [customers, setCustomers] = useState([]);
   const [customerId, setCustomerId] = useState('');
   const [discount, setDiscount] = useState(0);
@@ -188,7 +293,9 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut, onToast }) {
   const [savingCustomer, setSavingCustomer] = useState(false);
 
   const loadCustomers = useCallback(() => {
-    getAllCustomers().then(setCustomers).catch(() => {});
+    getAllCustomers()
+      .then((res) => setCustomers(Array.isArray(res) ? res : (res?.items || [])))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -241,7 +348,8 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut, onToast }) {
     setSavingCustomer(true);
     try {
       const created = await createCustomer({ fullName: name, phone });
-      const refreshed = await getAllCustomers();
+      const refreshedRaw = await getAllCustomers();
+      const refreshed = Array.isArray(refreshedRaw) ? refreshedRaw : (refreshedRaw?.items || []);
       setCustomers(refreshed);
       const newId = created?.CustomerID || refreshed.find((c) => c.Phone === phone)?.CustomerID;
       if (newId) setCustomerId(String(newId));
@@ -277,238 +385,275 @@ function CartPanel({ cart, setCart, onCheckout, checkingOut, onToast }) {
     setShowQuickCustomer(false);
   };
 
-  return (
-    <div className="panel">
-      <div className="panel-header">
-        <h2><SalesIcon size={17} /> Giỏ hàng</h2>
-        <div className="pos-panel-actions">
-          {warrantyItemCount > 0 && (
-            <span className="badge badge-primary" title="Sẽ tự động kích hoạt bảo hành khi thanh toán">
-              <WarrantyIcon size={12} /> {warrantyItemCount} món tự kích hoạt BH
-            </span>
-          )}
-          <span className="order-count">{cart.reduce((s, l) => s + l.quantity, 0)}</span>
-        </div>
-      </div>
+  const totalItemsQty = cart.reduce((s, l) => s + l.quantity, 0);
 
-      {cart.length === 0 ? (
-        <StateBanner type="empty" message="Chưa có sản phẩm trong giỏ — quét mã vạch hoặc chọn sản phẩm bên trái" />
-      ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Sản phẩm</th>
-              <th>SL</th>
-              <th className="num">Thành tiền</th>
-              <th>BH (th)</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {cart.map((line) => (
-              <tr key={line.ProductID}>
-                <td>
-                  <div className="order-item-name">{line.ProductName}</div>
-                  <div className="order-item-code">
-                    {money(line.SalePrice)}
-                    {Number(line.warrantyMonths) > 0
-                      ? <span className="cart-warranty-tag is-on"> · Tự BH {line.warrantyMonths} th</span>
-                      : <span className="cart-warranty-tag"> · Không BH</span>}
-                  </div>
-                </td>
-                <td>
-                  <div className="qty-stepper">
-                    <button
-                      type="button"
-                      aria-label="Giảm số lượng"
-                      onClick={() => updateQuantity(line.ProductID, line.quantity - 1)}
-                    >
-                      <MinusIcon size={12} />
-                    </button>
+  return (
+    <div id="pos-cart-section" className="pos-checkout-layout">
+      <div className="panel pos-cart-panel">
+        <div className="panel-header">
+          <h2><SalesIcon size={17} /> Giỏ hàng</h2>
+          <div className="pos-panel-actions">
+            {warrantyItemCount > 0 && (
+              <span className="badge badge-primary" title="Sẽ tự động kích hoạt bảo hành khi thanh toán">
+                <WarrantyIcon size={12} /> {warrantyItemCount} món tự kích hoạt BH
+              </span>
+            )}
+            <span className="order-count">{totalItemsQty}</span>
+          </div>
+        </div>
+
+        {cart.length === 0 ? (
+          <div className="pos-cart-empty">
+            <div className="pos-cart-empty-icon">
+              <BarcodeIcon size={24} />
+            </div>
+            <h3>Sẵn sàng quét sản phẩm</h3>
+            <p>
+              Quét mã vạch bằng camera, súng quét USB hoặc điện thoại. Với hàng chưa có mã, mở danh sách chọn thủ công.
+            </p>
+            <div className="pos-cart-empty-actions">
+              <button type="button" className="btn-primary btn-sm" onClick={onOpenCamera}>
+                <CameraIcon size={15} />
+                <span>Mở camera quét</span>
+              </button>
+              <button type="button" className="btn-secondary btn-sm" onClick={onOpenManualPicker}>
+                <ProductsIcon size={15} />
+                <span>Chọn thủ công</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <table className="data-table responsive-cards pos-cart-table">
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>SL</th>
+                <th className="num">Thành tiền</th>
+                <th>BH (th)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {cart.map((line) => (
+                <tr key={line.ProductID}>
+                  <td data-label="Sản phẩm" data-card-primary="true">
+                    <div className="order-item-name">{line.ProductName}</div>
+                    <div className="order-item-code">
+                      {money(line.SalePrice)}
+                      {Number(line.warrantyMonths) > 0
+                        ? <span className="cart-warranty-tag is-on"> · Tự BH {line.warrantyMonths} th</span>
+                        : <span className="cart-warranty-tag"> · Không BH</span>}
+                    </div>
+                  </td>
+                  <td data-label="Số lượng">
+                    <div className="qty-stepper">
+                      <button
+                        type="button"
+                        aria-label="Giảm số lượng"
+                        onClick={() => updateQuantity(line.ProductID, line.quantity - 1)}
+                      >
+                        <MinusIcon size={12} />
+                      </button>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min="1"
+                        max={line.Quantity}
+                        value={line.quantity}
+                        onChange={(e) => updateQuantity(line.ProductID, Number(e.target.value))}
+                      />
+                      <button
+                        type="button"
+                        aria-label="Tăng số lượng"
+                        onClick={() => updateQuantity(line.ProductID, line.quantity + 1)}
+                      >
+                        <PlusIcon size={12} />
+                      </button>
+                    </div>
+                  </td>
+                  <td data-label="Thành tiền" className="num"><strong>{money(line.quantity * line.SalePrice)}</strong></td>
+                  <td data-label="Bảo hành (tháng)">
                     <input
                       type="number"
-                      min="1"
-                      max={line.Quantity}
-                      value={line.quantity}
-                      onChange={(e) => updateQuantity(line.ProductID, Number(e.target.value))}
+                      inputMode="numeric"
+                      min="0"
+                      title="Số tháng bảo hành (0 = không bảo hành)"
+                      value={line.warrantyMonths || 0}
+                      onChange={(e) => updateWarranty(line.ProductID, e.target.value)}
+                      className="pos-warranty-input"
                     />
+                  </td>
+                  <td className="table-actions">
                     <button
                       type="button"
-                      aria-label="Tăng số lượng"
-                      onClick={() => updateQuantity(line.ProductID, line.quantity + 1)}
+                      className="btn-link btn-link-danger"
+                      aria-label="Xóa khỏi giỏ"
+                      onClick={() => removeLine(line.ProductID)}
                     >
-                      <PlusIcon size={12} />
+                      <TrashIcon size={15} />
+                      <span className="mobile-only-inline">Xóa</span>
                     </button>
-                  </div>
-                </td>
-                <td className="num"><strong>{money(line.quantity * line.SalePrice)}</strong></td>
-                <td>
-                  <input
-                    type="number"
-                    min="0"
-                    title="Số tháng bảo hành (0 = không bảo hành)"
-                    value={line.warrantyMonths || 0}
-                    onChange={(e) => updateWarranty(line.ProductID, e.target.value)}
-                    style={{ width: 58 }}
-                  />
-                </td>
-                <td className="table-actions">
-                  <button
-                    type="button"
-                    className="btn-link btn-link-danger"
-                    aria-label="Xóa khỏi giỏ"
-                    onClick={() => removeLine(line.ProductID)}
-                  >
-                    <TrashIcon size={15} />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
 
-      {showWalkInWarrantyWarning && (
-        <div className="pos-warranty-warning">
-          <div className="pos-warranty-warning-row">
-            <AlertTriangleIcon size={16} />
-            <span>
-              Giỏ có <strong>{warrantyItemCount} món bảo hành</strong> nhưng đang chọn <em>Khách vãng lai</em> — nên gắn SĐT khách để tra cứu nhanh (vẫn có thể thanh toán ngay).
-            </span>
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => setShowQuickCustomer((v) => !v)}
-            >
-              {showQuickCustomer ? 'Ẩn' : '+ Thêm nhanh khách'}
-            </button>
-          </div>
-          {showQuickCustomer && (
-            <form className="quick-customer-form" onSubmit={handleQuickAddCustomer}>
-              <input
-                placeholder="Tên khách *"
-                value={quickName}
-                onChange={(e) => setQuickName(e.target.value)}
-                required
-              />
-              <input
-                placeholder="Số điện thoại *"
-                value={quickPhone}
-                onChange={(e) => setQuickPhone(e.target.value)}
-                required
-              />
-              <button type="submit" className="btn-primary btn-sm" disabled={savingCustomer}>
-                {savingCustomer ? 'Đang lưu...' : 'Gắn vào đơn'}
+        {showWalkInWarrantyWarning && (
+          <div className="pos-warranty-warning">
+            <div className="pos-warranty-warning-row">
+              <AlertTriangleIcon size={16} />
+              <span>
+                Giỏ có <strong>{warrantyItemCount} món bảo hành</strong> nhưng đang chọn <em>Khách vãng lai</em> — nên gắn SĐT khách để tra cứu nhanh (vẫn có thể thanh toán ngay).
+              </span>
+              <button
+                type="button"
+                className="btn-secondary btn-sm"
+                onClick={() => setShowQuickCustomer((v) => !v)}
+              >
+                {showQuickCustomer ? 'Ẩn' : '+ Thêm nhanh khách'}
               </button>
-            </form>
+            </div>
+            {showQuickCustomer && (
+              <form className="quick-customer-form" onSubmit={handleQuickAddCustomer}>
+                <input
+                  placeholder="Tên khách *"
+                  value={quickName}
+                  onChange={(e) => setQuickName(e.target.value)}
+                  required
+                />
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="Số điện thoại *"
+                  value={quickPhone}
+                  onChange={(e) => setQuickPhone(e.target.value)}
+                  required
+                />
+                <button type="submit" className="btn-primary btn-sm" disabled={savingCustomer}>
+                  {savingCustomer ? 'Đang lưu...' : 'Gắn vào đơn'}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="panel pos-checkout-panel">
+        <div className="panel-header">
+          <h2><CashIcon size={17} /> Thanh toán đơn</h2>
+          {cart.length > 0 && (
+            <span className="pos-checkout-live-total">{money(finalAmount)}</span>
           )}
         </div>
-      )}
 
-      <div className="entity-form" style={{ marginTop: 16 }}>
-        <div className="form-row">
-          <label>
-            Khách hàng
-            <select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
-              <option value="">Khách vãng lai</option>
-              {customers.map((c) => <option key={c.CustomerID} value={c.CustomerID}>{c.FullName} — {c.Phone}</option>)}
-            </select>
-          </label>
-          <label style={{ maxWidth: 180 }}>
-            Giảm giá (đ)
-            <input type="number" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} />
-          </label>
-        </div>
-
-        <div>
-          <span className="image-upload-label" style={{ display: 'block', marginBottom: 8 }}>
-            Phương thức thanh toán
-          </span>
-          <div className="pay-method-toggle" style={{ marginBottom: 0 }} role="radiogroup" aria-label="Phương thức thanh toán">
-            {PAYMENT_METHODS.map((m) => {
-              const Icon = m.icon;
-              return (
-                <button
-                  key={m.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={paymentMethod === m.value}
-                  className={paymentMethod === m.value ? 'active' : ''}
-                  onClick={() => setPaymentMethod(m.value)}
-                >
-                  <Icon size={15} />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
+        <div className="entity-form">
+          <div className="form-row">
+            <label>
+              Khách hàng
+              <select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
+                <option value="">Khách vãng lai</option>
+                {customers.map((c) => <option key={c.CustomerID} value={c.CustomerID}>{c.FullName} — {c.Phone}</option>)}
+              </select>
+            </label>
+            <label className="pos-discount-field">
+              Giảm giá (đ)
+              <input type="number" inputMode="numeric" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} />
+            </label>
           </div>
-        </div>
 
-        <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: customerId ? 'pointer' : 'not-allowed' }}>
-          <input
-            type="checkbox"
-            checked={allowDebt}
-            disabled={!customerId}
-            style={{ width: 'auto' }}
-            onChange={(e) => { setAllowDebt(e.target.checked); setPaidInput(''); }}
-          />
-          <span>Cho nợ một phần (chỉ áp dụng khi đã chọn khách hàng)</span>
-        </label>
+          <div>
+            <span className="image-upload-label" style={{ display: 'block', marginBottom: 8 }}>
+              Phương thức thanh toán
+            </span>
+            <div className="pay-method-toggle" style={{ marginBottom: 0 }} role="radiogroup" aria-label="Phương thức thanh toán">
+              {PAYMENT_METHODS.map((m) => {
+                const Icon = m.icon;
+                return (
+                  <button
+                    key={m.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={paymentMethod === m.value}
+                    className={paymentMethod === m.value ? 'active' : ''}
+                    onClick={() => setPaymentMethod(m.value)}
+                  >
+                    <Icon size={15} />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-        {allowDebt && (
-          <label>
-            Khách trả trước (đ)
+          <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8, cursor: customerId ? 'pointer' : 'not-allowed' }}>
             <input
-              type="number"
-              min="0"
-              max={finalAmount}
-              value={paidInput}
-              onChange={(e) => setPaidInput(e.target.value)}
-              placeholder="0"
+              type="checkbox"
+              checked={allowDebt}
+              disabled={!customerId}
+              style={{ width: 'auto' }}
+              onChange={(e) => { setAllowDebt(e.target.checked); setPaidInput(''); }}
             />
+            <span>Cho nợ một phần (chỉ áp dụng khi đã chọn khách hàng)</span>
           </label>
-        )}
-      </div>
 
-      {showTransferQr && (
-        <PaymentQrCard src={cartQrSrc} amount={paidAmount} content={transferContent} store={store} />
-      )}
-
-      <div className="pos-total">
-        <div className="pos-total-row">
-          <span style={{ color: 'var(--color-muted)' }}>Tổng tiền hàng</span>
-          <span>{money(total)}</span>
+          {allowDebt && (
+            <label>
+              Khách trả trước (đ)
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max={finalAmount}
+                value={paidInput}
+                onChange={(e) => setPaidInput(e.target.value)}
+                placeholder="0"
+              />
+            </label>
+          )}
         </div>
-        {Number(discount) > 0 && (
+
+        {showTransferQr && (
+          <PaymentQrCard src={cartQrSrc} amount={paidAmount} content={transferContent} store={store} />
+        )}
+
+        <div className="pos-total">
           <div className="pos-total-row">
-            <span style={{ color: 'var(--color-muted)' }}>Giảm giá</span>
-            <span>− {money(discount)}</span>
+            <span style={{ color: 'var(--color-muted)' }}>Tổng tiền hàng ({totalItemsQty} món)</span>
+            <span>{money(total)}</span>
           </div>
-        )}
-        <div className="pos-total-row pos-total-grand">
-          <span>Thành tiền</span>
-          <strong>{money(finalAmount)}</strong>
+          {Number(discount) > 0 && (
+            <div className="pos-total-row">
+              <span style={{ color: 'var(--color-muted)' }}>Giảm giá</span>
+              <span>− {money(discount)}</span>
+            </div>
+          )}
+          <div className="pos-total-row pos-total-grand">
+            <span>Thành tiền</span>
+            <strong>{money(finalAmount)}</strong>
+          </div>
+          {allowDebt && remainingAmount > 0 && (
+            <div className="pos-total-row" style={{ color: 'var(--color-danger)', fontWeight: 700 }}>
+              <span>Còn nợ</span>
+              <span>{money(remainingAmount)}</span>
+            </div>
+          )}
         </div>
-        {allowDebt && remainingAmount > 0 && (
-          <div className="pos-total-row" style={{ color: 'var(--color-danger)', fontWeight: 700 }}>
-            <span>Còn nợ</span>
-            <span>{money(remainingAmount)}</span>
-          </div>
-        )}
-      </div>
 
-      <button
-        type="button"
-        className="btn-primary pos-checkout-btn"
-        disabled={cart.length === 0 || checkingOut}
-        onClick={handleCheckout}
-      >
-        {checkingOut
-          ? 'Đang xử lý...'
-          : (paymentMethod === 'TRANSFER'
-            ? <><CheckIcon size={17} /> Đã nhận chuyển khoản — Thanh toán</>
-            : <><CheckIcon size={17} /> {warrantyItemCount > 0 ? 'Thanh toán & kích hoạt bảo hành' : 'Thanh toán đơn hàng'}</>)}
-      </button>
+        <button
+          type="button"
+          className="btn-primary pos-checkout-btn"
+          disabled={cart.length === 0 || checkingOut}
+          onClick={handleCheckout}
+        >
+          {checkingOut
+            ? 'Đang xử lý...'
+            : (paymentMethod === 'TRANSFER'
+              ? <><CheckIcon size={17} /> Đã nhận chuyển khoản — Thanh toán</>
+              : <><CheckIcon size={17} /> {warrantyItemCount > 0 ? 'Thanh toán & kích hoạt bảo hành' : 'Thanh toán đơn hàng'}</>)}
+        </button>
+      </div>
     </div>
   );
 }
@@ -700,6 +845,7 @@ function OrderDetailModal({ orderId, onClose, onChanged }) {
                   Số tiền thu
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     max={remainingAmount}
                     value={paymentForm.amount}
@@ -757,6 +903,8 @@ function Sales() {
   const [viewingOrderId, setViewingOrderId] = useState(null);
 
   const [showCameraScanner, setShowCameraScanner] = useState(false);
+  // Danh sách chọn sản phẩm thủ công mặc định THU GỌN (chỉ mở khi bán hàng không có mã vạch)
+  const [manualPickerOpen, setManualPickerOpen] = useState(false);
 
   // Phiên quét điện thoại không dây (SSE, gắn chặt với vòng đời trang /sales)
   const [remoteSessionId, setRemoteSessionId] = useState(null);
@@ -791,7 +939,7 @@ function Sales() {
 
   useEffect(() => { loadRecent(); }, [loadRecent]);
 
-  const addToCart = useCallback((product) => {
+  const addToCart = useCallback((product, { showToast = false } = {}) => {
     const current = cartRef.current;
     const existing = current.find((l) => l.ProductID === product.ProductID);
     const defaultMonths = Math.max(0, Number(product.DefaultWarrantyMonths) || 0);
@@ -809,12 +957,19 @@ function Sales() {
       ));
       cartRef.current = next;
       setCart(next);
+      if (showToast) {
+        setToast({ type: 'success', message: `+1 ${product.ProductName} (×${existing.quantity + 1})` });
+      }
       return { ok: true, quantity: existing.quantity + 1, warrantyMonths: existing.warrantyMonths };
     }
 
     const next = [...current, { ...product, quantity: 1, warrantyMonths: defaultMonths }];
     cartRef.current = next;
     setCart(next);
+    if (showToast) {
+      const bhText = defaultMonths > 0 ? `BH ${defaultMonths} tháng` : 'Không BH';
+      setToast({ type: 'success', message: `Đã thêm ${product.ProductName} (${bhText})` });
+    }
     return { ok: true, quantity: 1, warrantyMonths: defaultMonths };
   }, []);
 
@@ -1015,6 +1170,7 @@ function Sales() {
       });
       cartRef.current = [];
       setCart([]);
+      setManualPickerOpen(false);
       setProductRefreshKey((k) => k + 1);
       loadRecent();
     } catch (err) {
@@ -1025,16 +1181,18 @@ function Sales() {
   };
 
   const remotePairUrl = remoteSessionId ? buildRemoteScannerPageUrl(remoteSessionId) : '';
+  const cartItemCount = cart.reduce((sum, l) => sum + l.quantity, 0);
+  const cartSubTotal = cart.reduce((sum, l) => sum + l.quantity * l.SalePrice, 0);
+
+  const scrollToCart = () => {
+    setManualPickerOpen(false);
+    setTimeout(() => {
+      document.getElementById('pos-cart-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 40);
+  };
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1>Bán hàng (POS)</h1>
-          <p className="page-subtitle">Quét mã vạch bằng súng quét, camera hoặc điện thoại — tự kích hoạt bảo hành ngay lúc thanh toán.</p>
-        </div>
-      </div>
-
+    <div className={manualPickerOpen && cart.length > 0 ? 'pos-has-floating-bar' : ''}>
       {remoteSessionId && !showRemoteModal && (
         <div className={`remote-active-bar ${remotePhoneCount > 0 ? 'is-connected' : 'is-waiting'}`}>
           <div className="remote-active-info">
@@ -1061,24 +1219,45 @@ function Sales() {
         </div>
       )}
 
-      <div className="pos-grid">
-        <ProductSearchPanel
-          onAddToCart={addToCart}
-          onScanCode={(code) => handleScanLookup(code, { playAudio: true })}
-          onOpenCamera={() => setShowCameraScanner(true)}
-          onOpenRemote={handleOpenRemote}
-          remoteActive={Boolean(remoteSessionId)}
-          remotePhoneCount={remotePhoneCount}
-          refreshKey={productRefreshKey}
-        />
-        <CartPanel
-          cart={cart}
-          setCart={setCart}
-          onCheckout={handleCheckout}
-          checkingOut={checkingOut}
-          onToast={setToast}
-        />
-      </div>
+      <ScanCommandPanel
+        onAddToCart={(product) => addToCart(product, { showToast: true })}
+        onScanCode={(code) => handleScanLookup(code, { playAudio: true })}
+        onOpenCamera={() => setShowCameraScanner(true)}
+        onOpenRemote={handleOpenRemote}
+        remoteActive={Boolean(remoteSessionId)}
+        remotePhoneCount={remotePhoneCount}
+        remoteScanCount={remoteScanCount}
+        refreshKey={productRefreshKey}
+        manualOpen={manualPickerOpen}
+        setManualOpen={setManualPickerOpen}
+      />
+
+      <CartPanel
+        cart={cart}
+        setCart={setCart}
+        onCheckout={handleCheckout}
+        checkingOut={checkingOut}
+        onToast={setToast}
+        onOpenCamera={() => setShowCameraScanner(true)}
+        onOpenManualPicker={() => setManualPickerOpen(true)}
+      />
+
+      {manualPickerOpen && cart.length > 0 && (
+        <div className="pos-mobile-cart-bar">
+          <div className="pos-mobile-cart-bar-info">
+            <span className="pos-mobile-cart-bar-count">{cartItemCount} món trong giỏ</span>
+            <strong className="pos-mobile-cart-bar-total">{money(cartSubTotal)}</strong>
+          </div>
+          <button
+            type="button"
+            className="btn-primary btn-sm"
+            onClick={scrollToCart}
+          >
+            <SalesIcon size={15} />
+            <span>Tới giỏ hàng</span>
+          </button>
+        </div>
+      )}
 
       <div className="panel" style={{ marginTop: 22 }}>
         <div className="panel-header">
@@ -1088,7 +1267,7 @@ function Sales() {
         {recentLoading && <StateBanner type="loading" />}
         {!recentLoading && recentOrders.length === 0 && <StateBanner type="empty" />}
         {!recentLoading && recentOrders.length > 0 && (
-          <table className="data-table">
+          <table className="data-table responsive-cards">
             <thead>
               <tr>
                 <th>Mã đơn</th>
@@ -1104,11 +1283,11 @@ function Sales() {
                 const remaining = Number(o.FinalAmount) - Number(o.PaidAmount || 0);
                 return (
                   <tr key={o.SalesOrderID}>
-                    <td><span className="code-pill">{o.SalesOrderCode}</span></td>
-                    <td><strong>{o.CustomerName || 'Khách vãng lai'}</strong></td>
-                    <td>{new Date(o.OrderDate).toLocaleString('vi-VN')}</td>
-                    <td className="num"><strong>{money(o.FinalAmount)}</strong></td>
-                    <td>
+                    <td data-label="Mã đơn"><span className="code-pill">{o.SalesOrderCode}</span></td>
+                    <td data-label="Khách hàng" data-card-primary="true"><strong>{o.CustomerName || 'Khách vãng lai'}</strong></td>
+                    <td data-label="Ngày bán">{new Date(o.OrderDate).toLocaleString('vi-VN')}</td>
+                    <td data-label="Thành tiền" className="num"><strong>{money(o.FinalAmount)}</strong></td>
+                    <td data-label="Thanh toán">
                       {remaining > 0
                         ? <span className="badge badge-dot badge-danger">Nợ {money(remaining)}</span>
                         : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
@@ -1130,7 +1309,7 @@ function Sales() {
         <BarcodeScannerModal
           mode="continuous"
           title="Quét mã vạch thêm vào giỏ"
-          subtitle="Quét liên tiếp mã vạch sản phẩm hoặc mã QR cửa hàng — hàng có bảo hành sẽ tự nạp sẵn thời hạn."
+          subtitle="Mỗi mã chỉ tính 1 lần — đưa mã ra ngoài khung rồi quét lại nếu cần thêm số lượng."
           onDetected={(code) => handleScanLookup(code, { playAudio: false })}
           onClose={() => setShowCameraScanner(false)}
         />

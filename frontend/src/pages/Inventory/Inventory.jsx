@@ -84,11 +84,11 @@ function StockActionForm({ mode, onSubmit }) {
       <div className="form-row">
         <label>
           {mode === 'adjust' ? 'Số lượng thực tế sau kiểm kê *' : 'Số lượng *'}
-          <input type="number" min="0" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
+          <input type="number" inputMode="numeric" min="0" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
         </label>
         <label>
           Lý do
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="VD: Nhập hàng đợt mới / Kiểm kê định kỳ" />
+          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="VD: Nhập đợt mới / Kiểm kê..." />
         </label>
       </div>
       <label>
@@ -230,7 +230,7 @@ function Inventory() {
         {!txLoading && txError && <StateBanner type="error" message={txError} />}
         {!txLoading && !txError && transactions.length === 0 && <StateBanner type="empty" />}
         {!txLoading && !txError && transactions.length > 0 && (
-          <table className="data-table">
+          <table className="data-table responsive-cards">
             <thead>
               <tr>
                 <th>Mã GD</th>
@@ -245,17 +245,17 @@ function Inventory() {
             <tbody>
               {transactions.map((tx) => (
                 <tr key={tx.TransactionID}>
-                  <td><span className="code-pill">{tx.TransactionCode}</span></td>
-                  <td>
+                  <td data-label="Mã GD"><span className="code-pill">{tx.TransactionCode}</span></td>
+                  <td data-label="Loại GD">
                     <span className={`badge badge-dot ${TX_TYPE_TONES[tx.TransactionType] || 'badge-neutral'}`}>
                       {TX_TYPE_LABELS[tx.TransactionType] || tx.TransactionType}
                     </span>
                   </td>
-                  <td>Sản phẩm <span className="mono">#{tx.ItemID}</span></td>
-                  <td className="num"><strong>{tx.Quantity}</strong></td>
-                  <td>{tx.PerformedByName}</td>
-                  <td>{new Date(tx.TransactionDate).toLocaleString('vi-VN')}</td>
-                  <td>{tx.Reason || '—'}</td>
+                  <td data-label="Đối tượng">Sản phẩm <span className="mono">#{tx.ItemID}</span></td>
+                  <td data-label="Số lượng" className="num"><strong>{tx.Quantity}</strong></td>
+                  <td data-label="Người thực hiện">{tx.PerformedByName}</td>
+                  <td data-label="Thời gian">{new Date(tx.TransactionDate).toLocaleString('vi-VN')}</td>
+                  <td data-label="Lý do">{tx.Reason || '—'}</td>
                 </tr>
               ))}
             </tbody>

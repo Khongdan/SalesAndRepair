@@ -48,14 +48,15 @@ function RevenueSection({ dateRange }) {
 
   const chartData = revenue?.sales.map((d) => ({ period: d.Period, revenue: Number(d.Revenue) })) || [];
   const isLight = theme === 'light';
-  const gridColor = isLight ? '#C3CCD9' : '#1F2B3B';
-  const axisColor = isLight ? '#475569' : '#8A99AE';
-  const primaryColor = isLight ? '#0F766E' : '#14B8A6';
+  const gridColor = isLight ? '#E2E8F0' : '#1E293B';
+  const axisColor = isLight ? '#64748B' : '#94A3B8';
+  const primaryColor = isLight ? '#0D9488' : '#14B8A6';
   const tooltipStyle = {
-    background: isLight ? '#E8ECF2' : '#121821',
-    border: `1px solid ${isLight ? '#AAB6C7' : '#2B3B50'}`,
-    borderRadius: 10,
-    color: isLight ? '#182230' : '#EEF2F7',
+    background: isLight ? '#FFFFFF' : '#111722',
+    border: `1px solid ${isLight ? '#CBD5E1' : '#2B3B50'}`,
+    borderRadius: 12,
+    boxShadow: isLight ? '0 10px 30px rgba(15, 23, 42, 0.12)' : '0 12px 32px rgba(0, 0, 0, 0.48)',
+    color: isLight ? '#0F172A' : '#F1F5F9',
     fontSize: 13,
   };
 
@@ -103,7 +104,7 @@ function RevenueSection({ dateRange }) {
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
             <XAxis dataKey="period" stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
-            <YAxis stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
+            <YAxis width={46} stroke={axisColor} fontSize={11.5} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
             <Tooltip formatter={(v) => [money(v), 'Doanh thu']} contentStyle={tooltipStyle} />
             <Area type="monotone" dataKey="revenue" stroke={primaryColor} strokeWidth={2.4} fill="url(#reportRevGrad)" dot={false} />
           </AreaChart>
@@ -169,17 +170,17 @@ function TopItemsSection({ dateRange }) {
         {loading && <StateBanner type="loading" />}
         {!loading && topProducts.length === 0 && <StateBanner type="empty" />}
         {!loading && topProducts.length > 0 && (
-          <table className="data-table">
+          <table className="data-table responsive-cards">
             <thead><tr><th>Sản phẩm</th><th className="num">SL bán</th><th className="num">Doanh thu</th></tr></thead>
             <tbody>
               {topProducts.map((p, idx) => (
                 <tr key={p.ProductID}>
-                  <td>
+                  <td data-label="Sản phẩm" data-card-primary="true">
                     <span className={`rank-badge ${idx === 0 ? 'top-1' : idx === 1 ? 'top-2' : ''}`}>{idx + 1}</span>
                     <strong>{p.ProductName}</strong>
                   </td>
-                  <td className="num">{p.TotalQuantitySold}</td>
-                  <td className="num"><strong>{money(p.TotalRevenue)}</strong></td>
+                  <td data-label="SL bán" className="num">{p.TotalQuantitySold}</td>
+                  <td data-label="Doanh thu" className="num"><strong>{money(p.TotalRevenue)}</strong></td>
                 </tr>
               ))}
             </tbody>
@@ -191,17 +192,17 @@ function TopItemsSection({ dateRange }) {
         {loading && <StateBanner type="loading" />}
         {!loading && topComponents.length === 0 && <StateBanner type="empty" />}
         {!loading && topComponents.length > 0 && (
-          <table className="data-table">
+          <table className="data-table responsive-cards">
             <thead><tr><th>Linh kiện</th><th className="num">SL dùng</th><th className="num">Doanh thu</th></tr></thead>
             <tbody>
               {topComponents.map((c, idx) => (
                 <tr key={c.ComponentID}>
-                  <td>
+                  <td data-label="Linh kiện" data-card-primary="true">
                     <span className={`rank-badge ${idx === 0 ? 'top-1' : idx === 1 ? 'top-2' : ''}`}>{idx + 1}</span>
                     <strong>{c.ComponentName}</strong>
                   </td>
-                  <td className="num">{c.TotalQuantityUsed}</td>
-                  <td className="num"><strong>{money(c.TotalRevenue)}</strong></td>
+                  <td data-label="SL dùng" className="num">{c.TotalQuantityUsed}</td>
+                  <td data-label="Doanh thu" className="num"><strong>{money(c.TotalRevenue)}</strong></td>
                 </tr>
               ))}
             </tbody>
@@ -282,7 +283,7 @@ function DebtSection() {
       )}
       {!loading && data.rows.length === 0 && <StateBanner type="empty" message="Không có công nợ nào — mọi đơn/phiếu đã thanh toán đủ" />}
       {!loading && data.rows.length > 0 && (
-        <table className="data-table">
+        <table className="data-table responsive-cards">
           <thead>
             <tr>
               <th>Loại</th>
@@ -297,17 +298,17 @@ function DebtSection() {
           <tbody>
             {data.rows.map((r, idx) => (
               <tr key={`${r.type}-${r.orderCode}-${idx}`}>
-                <td>
+                <td data-label="Loại">
                   <span className={`badge badge-dot ${r.type === 'REPAIR' ? 'badge-warning' : 'badge-primary'}`}>
                     {TYPE_LABEL[r.type] || r.type}
                   </span>
                 </td>
-                <td><span className="code-pill">{r.orderCode}</span></td>
-                <td><strong>{r.customerName}</strong></td>
-                <td className="mono">{r.customerPhone || '—'}</td>
-                <td className="num">{money(r.totalAmount)}</td>
-                <td className="num">{money(r.paidAmount)}</td>
-                <td className="num"><strong style={{ color: 'var(--color-danger)' }}>{money(r.remainingAmount)}</strong></td>
+                <td data-label="Mã đơn / phiếu"><span className="code-pill">{r.orderCode}</span></td>
+                <td data-label="Khách hàng" data-card-primary="true"><strong>{r.customerName}</strong></td>
+                <td data-label="SĐT" className="mono">{r.customerPhone || '—'}</td>
+                <td data-label="Tổng tiền" className="num">{money(r.totalAmount)}</td>
+                <td data-label="Đã trả" className="num">{money(r.paidAmount)}</td>
+                <td data-label="Còn nợ" className="num"><strong style={{ color: 'var(--color-danger)' }}>{money(r.remainingAmount)}</strong></td>
               </tr>
             ))}
           </tbody>
@@ -368,23 +369,23 @@ function WarrantyExpiringSection() {
       {loading && <StateBanner type="loading" />}
       {!loading && rows.length === 0 && <StateBanner type="empty" message="Không có bảo hành nào sắp hết hạn trong khoảng đã chọn" />}
       {!loading && rows.length > 0 && (
-        <table className="data-table">
+        <table className="data-table responsive-cards">
           <thead>
             <tr><th>Loại</th><th>Mã đơn / phiếu</th><th>Khách hàng</th><th>SĐT</th><th>Sản phẩm / Xe</th><th>Hạn bảo hành</th></tr>
           </thead>
           <tbody>
             {rows.map((r, idx) => (
               <tr key={`${r.type}-${r.orderCode}-${idx}`}>
-                <td>
+                <td data-label="Loại">
                   <span className={`badge badge-dot ${r.type === 'REPAIR' ? 'badge-warning' : 'badge-primary'}`}>
                     {TYPE_LABEL[r.type] || r.type}
                   </span>
                 </td>
-                <td><span className="code-pill">{r.orderCode}</span></td>
-                <td><strong>{r.customerName}</strong></td>
-                <td className="mono">{r.customerPhone || '—'}</td>
-                <td>{r.itemName}</td>
-                <td><WarrantyBadge warrantyMonths={1} warrantyExpiry={r.warrantyExpiry} /></td>
+                <td data-label="Mã đơn / phiếu"><span className="code-pill">{r.orderCode}</span></td>
+                <td data-label="Khách hàng" data-card-primary="true"><strong>{r.customerName}</strong></td>
+                <td data-label="SĐT" className="mono">{r.customerPhone || '—'}</td>
+                <td data-label="Sản phẩm / Xe">{r.itemName}</td>
+                <td data-label="Hạn bảo hành"><WarrantyBadge warrantyMonths={1} warrantyExpiry={r.warrantyExpiry} /></td>
               </tr>
             ))}
           </tbody>
@@ -415,15 +416,15 @@ function ActivityLogSection() {
       {loading && <StateBanner type="loading" />}
       {!loading && logs.length === 0 && <StateBanner type="empty" />}
       {!loading && logs.length > 0 && (
-        <table className="data-table">
+        <table className="data-table responsive-cards">
           <thead><tr><th>Thời gian</th><th>Người dùng</th><th>Hành động</th><th>Mô tả</th></tr></thead>
           <tbody>
             {logs.map((log) => (
               <tr key={log.ActivityLogID}>
-                <td className="mono" style={{ whiteSpace: 'nowrap' }}>{new Date(log.CreatedAt).toLocaleString('vi-VN')}</td>
-                <td><strong>{log.UserName || '—'}</strong></td>
-                <td><span className="code-pill">{log.Action}</span></td>
-                <td>{log.Description || '—'}</td>
+                <td data-label="Thời gian" className="mono">{new Date(log.CreatedAt).toLocaleString('vi-VN')}</td>
+                <td data-label="Người dùng"><strong>{log.UserName || '—'}</strong></td>
+                <td data-label="Hành động"><span className="code-pill">{log.Action}</span></td>
+                <td data-label="Mô tả">{log.Description || '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -474,12 +475,12 @@ function Reports() {
           <button type="button" className={section === 'logs' ? 'tab-active' : ''} onClick={() => setSection('logs')}>Nhật ký</button>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600, color: 'var(--color-muted)' }}>
+        <div className="reports-date-row">
+          <label>
             Từ ngày
             <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600, color: 'var(--color-muted)' }}>
+          <label>
             Đến ngày
             <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
           </label>

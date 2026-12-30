@@ -171,30 +171,104 @@ test('optimizeVideoTrack bật continuous autofocus độc lập và đặt zoom
   assert.ok(applied.some((c) => c.advanced?.[0]?.zoom === 1.5));
 });
 
-test('createScanStabilityFilter nhận ngay mã có checksum (QR/EAN/Code128), lọc nhiễu cho Code39/ITF và giữ cooldown theo từng mã', () => {
+test('createScanStabilityFilter khóa mã đang giữ trong khung (không nhận x2 dù giữ lâu hay run tay) và chỉ mở lại khi đưa mã ra khỏi khung', () => {
   let now = 10_000;
   const filter = createScanStabilityFilter({
-    cooldownMs: 1500,
+    releaseAbsentMs: 700,
+    minAbsentFrames: 5,
     weakFormatWindowMs: 700,
     now: () => now,
   });
 
-  // EAN-13 nhận ngay từ frame đầu tiên
+  // Frame 1: EAN-13 nhận ngay (chỉ tính 1)
   assert.equal(filter.accept('8936000001076', 'ean_13'), true);
-  // Cùng mã trong cooldown -> chặn trùng
-  now += 500;
+  assert.equal(filter.isLocked(), true);
+  assert.equal(filter.getLockedCode(), '8936000001076');
+
+  // Giữ yên mã trong khung 10 giây (vượt xa cooldown cũ 1.5s) -> TUYỆT ĐỐI không nhận x2
+  for (let i = 0; i < 40; i += 1) {
+    now += 250;
+    assert.equal(filter.accept('8936000001076', 'ean_13'), false);
+  }
+  assert.equal(filter.isLocked(), true);
+
+  // Run tay làm mờ ảnh 3 frame liên tiếp trong 360ms rồi rõ lại cùng mã -> KHÔNG mở khóa, KHÔNG nhận x2
+  for (let i = 0; i < 3; i += 1) {
+    now += 120;
+    assert.equal(filter.observeEmptyFrame(), false);
+  }
+  now += 80;
   assert.equal(filter.accept('8936000001076', 'ean_13'), false);
-  // Mã khác -> nhận NGAY lập tức không cần chờ cooldown
-  assert.equal(filter.accept('SP002', 'qr_code'), true);
+  assert.equal(filter.isLocked(), true);
 
-  // Sau khi hết cooldown của mã đầu tiên -> cho phép quét lại
-  now += 1100;
+  // Một frame trống duy nhất dù kéo dài > 1 giây (máy chậm / lag) vẫn không đủ minAbsentFrames -> KHÔNG mở khóa
+  now += 1200;
+  assert.equal(filter.observeEmptyFrame(), false);
+  now += 100;
+  assert.equal(filter.accept('8936000001076', 'ean_13'), false);
+
+  // Run tay nhưng đọc nhanh 6 frame trống chỉ trong 400ms (< releaseAbsentMs) -> KHÔNG mở khóa
+  for (let i = 0; i < 6; i += 1) {
+    now += 65;
+    assert.equal(filter.observeEmptyFrame(), false);
+  }
+  now += 65;
+  assert.equal(filter.accept('8936000001076', 'ean_13'), false);
+
+  // Người dùng ĐƯA MÃ RA KHỎI KHUNG camera (>= 5 frame trống VÀ >= 700ms liên tục) -> mở khóa
+  now += 150;
+  assert.equal(filter.observeEmptyFrame(), false); // frame 1 (t=0)
+  now += 180;
+  assert.equal(filter.observeEmptyFrame(), false); // frame 2 (180ms)
+  now += 180;
+  assert.equal(filter.observeEmptyFrame(), false); // frame 3 (360ms)
+  now += 180;
+  assert.equal(filter.observeEmptyFrame(), false); // frame 4 (540ms)
+  now += 200;
+  assert.equal(filter.observeEmptyFrame(), true);  // frame 5 (740ms) -> UNLOCK!
+  assert.equal(filter.isLocked(), false);
+  assert.equal(filter.getLockedCode(), '');
+
+  // Đưa lại cùng sản phẩm vào khung -> tính thêm +1
+  now += 100;
   assert.equal(filter.accept('8936000001076', 'ean_13'), true);
+  assert.equal(filter.getLockedCode(), '8936000001076');
 
-  // Code39 (không bắt buộc checksum): cần 2 frame khớp liên tiếp và >= 4 ký tự để tránh nhận nhầm nhiễu
+  // Đưa SẢN PHẨM KHÁC vào khung ngay lập tức -> nhận ngay (không cần đưa ra ngoài chờ) và khóa sang mã mới
+  now += 120;
+  assert.equal(filter.accept('SP002', 'qr_code'), true);
+  assert.equal(filter.getLockedCode(), 'SP002');
+  now += 5000;
+  assert.equal(filter.accept('SP002', 'qr_code'), false);
+
+  // Code39 (không bắt buộc checksum): cần 2 frame khớp liên tiếp và >= 4 ký tự; frame nhiễu đơn lẻ không làm mất khóa SP002
+  now += 100;
   assert.equal(filter.accept('AB', 'code_39'), false);
-  assert.equal(filter.accept('AB', 'code_39'), false);
+  assert.equal(filter.getLockedCode(), 'SP002');
   assert.equal(filter.accept('SP0099', 'code_39'), false);
+  assert.equal(filter.getLockedCode(), 'SP002');
   now += 200;
   assert.equal(filter.accept('SP0099', 'code_39'), true);
+  assert.equal(filter.getLockedCode(), 'SP0099');
+
+  // Giữ yên mã Code39 -> không nhận x2 và không cho phép trượt qua bước 2 frame
+  for (let i = 0; i < 6; i += 1) {
+    now += 200;
+    assert.equal(filter.accept('SP0099', 'code_39'), false);
+  }
+});
+
+test('createScanStabilityFilter hỗ trợ chế độ cooldown theo thời gian khi tắt requireAbsence', () => {
+  let now = 20_000;
+  const filter = createScanStabilityFilter({
+    requireAbsence: false,
+    cooldownMs: 1500,
+    now: () => now,
+  });
+
+  assert.equal(filter.accept('8936000001076', 'ean_13'), true);
+  now += 500;
+  assert.equal(filter.accept('8936000001076', 'ean_13'), false);
+  now += 1100;
+  assert.equal(filter.accept('8936000001076', 'ean_13'), true);
 });

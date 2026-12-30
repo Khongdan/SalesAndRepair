@@ -144,6 +144,7 @@ function waitForVideoReady(videoEl, isCancelled) {
 function CameraBarcodeView({
   onScan,
   cooldownMs = 1500,
+  requireAbsence = true,
   paused = false,
   showManualFallback = true,
   manualPlaceholder = 'Mã bị mờ? Gõ mã vạch hoặc mã SP rồi nhấn Enter...',
@@ -156,7 +157,7 @@ function CameraBarcodeView({
   const onScanRef = useRef(onScan);
   const pausedRef = useRef(paused);
   const camerasRef = useRef([]);
-  const stabilityFilterRef = useRef(createScanStabilityFilter({ cooldownMs }));
+  const stabilityFilterRef = useRef(createScanStabilityFilter({ cooldownMs, requireAbsence }));
   const flashTimerRef = useRef(null);
   const focusRingTimerRef = useRef(null);
 
@@ -171,6 +172,7 @@ function CameraBarcodeView({
   const [zoomPresets, setZoomPresets] = useState([]);
   const [currentZoom, setCurrentZoom] = useState(1);
   const [scanFlash, setScanFlash] = useState(false);
+  const [lockedCode, setLockedCode] = useState('');
   const [focusRing, setFocusRing] = useState(null); // { x, y, key }
   const [manualCode, setManualCode] = useState('');
 
@@ -187,8 +189,9 @@ function CameraBarcodeView({
   }, [cameras]);
 
   useEffect(() => {
-    stabilityFilterRef.current = createScanStabilityFilter({ cooldownMs });
-  }, [cooldownMs]);
+    stabilityFilterRef.current = createScanStabilityFilter({ cooldownMs, requireAbsence });
+    setLockedCode('');
+  }, [cooldownMs, requireAbsence]);
 
   useEffect(() => () => {
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
@@ -206,6 +209,8 @@ function CameraBarcodeView({
     setTorchOn(false);
     setZoomPresets([]);
     setCurrentZoom(1);
+    setLockedCode('');
+    stabilityFilterRef.current.reset();
 
     function stopScanLoop() {
       if (scanTimerId !== null) {
@@ -457,20 +462,27 @@ function CameraBarcodeView({
 
             if (hit?.rawValue) {
               const normalized = extractScanCode(hit.rawValue);
-              if (normalized && stabilityFilterRef.current.accept(normalized, hit.format)) {
-                setScanFlash(true);
-                if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-                flashTimerRef.current = setTimeout(() => {
-                  setScanFlash(false);
-                }, 380);
+              if (normalized) {
+                if (stabilityFilterRef.current.accept(normalized, hit.format)) {
+                  setLockedCode(stabilityFilterRef.current.getLockedCode());
+                  setScanFlash(true);
+                  if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+                  flashTimerRef.current = setTimeout(() => {
+                    setScanFlash(false);
+                  }, 380);
 
-                processingRef.current = true;
-                try {
-                  await onScanRef.current?.(normalized, hit.rawValue);
-                } finally {
-                  processingRef.current = false;
+                  processingRef.current = true;
+                  try {
+                    await onScanRef.current?.(normalized, hit.rawValue);
+                  } finally {
+                    processingRef.current = false;
+                  }
                 }
+              } else if (stabilityFilterRef.current.observeEmptyFrame()) {
+                setLockedCode('');
               }
+            } else if (stabilityFilterRef.current.observeEmptyFrame()) {
+              setLockedCode('');
             }
           } catch {
             // Bỏ qua lỗi frame đơn lẻ để vòng quét không bị dừng
@@ -558,6 +570,7 @@ function CameraBarcodeView({
       saveCameraPreference(nextCam);
     }
     stabilityFilterRef.current.reset();
+    setLockedCode('');
     setSelectedDeviceId(nextCam.deviceId);
   };
 
@@ -597,7 +610,7 @@ function CameraBarcodeView({
   return (
     <div className="scanner-view">
       <div
-        className={`scanner-stage ${status === 'active' ? 'is-active' : ''} ${scanFlash ? 'is-hit' : ''}`}
+        className={`scanner-stage ${status === 'active' ? 'is-active' : ''} ${scanFlash ? 'is-hit' : ''} ${lockedCode ? 'is-locked' : ''}`}
         onClick={handleStageTap}
       >
         <video
@@ -610,7 +623,7 @@ function CameraBarcodeView({
 
         {status === 'active' && (
           <div className="scanner-reticle" aria-hidden="true">
-            <div className={`scanner-reticle-box ${scanFlash ? 'is-hit' : ''}`}>
+            <div className={`scanner-reticle-box ${scanFlash ? 'is-hit' : ''} ${lockedCode ? 'is-locked' : ''}`}>
               <span className="scanner-corner tl" />
               <span className="scanner-corner tr" />
               <span className="scanner-corner bl" />
@@ -620,7 +633,11 @@ function CameraBarcodeView({
             {activeCamera?.displayName && cameras.length > 1 && (
               <span className="scanner-lens-badge">{activeCamera.displayName}</span>
             )}
-            <span className="scanner-tap-tip">Lia thẳng vào mã · chạm để lấy nét</span>
+            <span className={`scanner-tap-tip ${lockedCode ? 'is-locked' : ''}`}>
+              {lockedCode
+                ? 'Đã nhận 1× · Đưa mã ra ngoài khung để quét thêm'
+                : 'Lia thẳng vào mã · chạm để lấy nét'}
+            </span>
           </div>
         )}
 

@@ -476,18 +476,27 @@ export function saveCameraPreference(camera) {
 }
 
 /**
- * Bộ lọc ổn định mã quét:
+ * Bộ lọc ổn định mã quét & chống quét x2 khi giữ mã trước camera (Presence-Release Gate):
  * - Mã có checksum chuẩn (QR, EAN-13, EAN-8, UPC-A, UPC-E, Code 128): nhận NGAY ở frame đầu tiên.
  * - Mã không bắt buộc checksum (Code 39, ITF): yêu cầu >= 4 ký tự và 2 frame khớp liên tiếp trong 700ms.
- * - Cooldown theo từng mã (mã khác nhau quét liên tiếp không cần chờ).
+ * - Khi requireAbsence = true (mặc định): một khi đã nhận mã A, hệ thống KHÓA mã A vô thời hạn
+ *   chừng nào mã A còn ở trong khung camera (chống run tay / mờ ảnh thoáng qua). Chỉ mở khóa khi
+ *   đưa mã ra khỏi vùng quét đủ >= minAbsentFrames frame trống LIÊN TIẾP VÀ >= releaseAbsentMs ms.
+ * - Nếu đưa một mã KHÁC (mã B) vào khung -> nhận NGAY lập tức và chuyển khóa sang mã B.
  */
 export function createScanStabilityFilter({
   cooldownMs = 1500,
   weakFormatWindowMs = 700,
+  requireAbsence = true,
+  releaseAbsentMs = 700,
+  minAbsentFrames = 5,
   now = () => Date.now(),
 } = {}) {
   const lastAccepted = new Map();
   let pendingWeak = { code: '', at: 0 };
+  let lockedCode = '';
+  let absentFrames = 0;
+  let absentSince = null;
 
   const prune = (ts) => {
     if (lastAccepted.size <= 32) return;
@@ -502,6 +511,15 @@ export function createScanStabilityFilter({
       if (!code) return false;
 
       const ts = now();
+
+      // Mã đang được giữ trong khung -> reset bộ đếm vắng mặt (chống run tay mờ ảnh) và chặn nhận x2
+      if (requireAbsence && lockedCode && code === lockedCode) {
+        absentFrames = 0;
+        absentSince = null;
+        pendingWeak = { code: '', at: 0 };
+        return false;
+      }
+
       const fmt = String(format || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
 
       if (WEAK_CHECKSUM_FORMATS.has(fmt)) {
@@ -515,18 +533,55 @@ export function createScanStabilityFilter({
         pendingWeak = { code: '', at: 0 };
       }
 
-      const prevAt = lastAccepted.get(code);
-      if (prevAt !== undefined && ts - prevAt < cooldownMs) {
-        return false;
+      if (!requireAbsence) {
+        const prevAt = lastAccepted.get(code);
+        if (prevAt !== undefined && ts - prevAt < cooldownMs) {
+          return false;
+        }
       }
 
       lastAccepted.set(code, ts);
       prune(ts);
+
+      if (requireAbsence) {
+        lockedCode = code;
+        absentFrames = 0;
+        absentSince = null;
+      }
+
       return true;
     },
+
+    observeEmptyFrame() {
+      if (!requireAbsence || !lockedCode) return false;
+      const ts = now();
+      if (absentSince === null) {
+        absentSince = ts;
+      }
+      absentFrames += 1;
+      if (absentFrames >= minAbsentFrames && (ts - absentSince) >= releaseAbsentMs) {
+        lockedCode = '';
+        absentFrames = 0;
+        absentSince = null;
+        return true;
+      }
+      return false;
+    },
+
+    isLocked() {
+      return Boolean(requireAbsence && lockedCode);
+    },
+
+    getLockedCode() {
+      return requireAbsence ? lockedCode : '';
+    },
+
     reset() {
       lastAccepted.clear();
       pendingWeak = { code: '', at: 0 };
+      lockedCode = '';
+      absentFrames = 0;
+      absentSince = null;
     },
   };
 }

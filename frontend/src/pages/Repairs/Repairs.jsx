@@ -114,7 +114,7 @@ function CreateRepairForm({ onSubmit, onCancel }) {
           </label>
           <label>
             Số điện thoại
-            <input value={form.customerPhone} onChange={handleChange('customerPhone')} placeholder="Không bắt buộc" />
+            <input type="tel" inputMode="tel" value={form.customerPhone} onChange={handleChange('customerPhone')} placeholder="Không bắt buộc" />
           </label>
         </div>
       ) : (
@@ -253,7 +253,7 @@ function DeliveryWarrantyModal({ onCancel, onConfirm }) {
       <div className="entity-form">
         <label>
           Bảo hành cho lần sửa này (tháng) — nhập 0 nếu không bảo hành
-          <input type="number" min="0" autoFocus value={months} onChange={(e) => setMonths(e.target.value)} />
+          <input type="number" inputMode="numeric" min="0" autoFocus value={months} onChange={(e) => setMonths(e.target.value)} />
         </label>
         <div className="form-actions">
           <button type="button" className="btn-secondary" onClick={onCancel}>Hủy</button>
@@ -345,7 +345,7 @@ function Repairs() {
         <div className="page-header-actions">
           <button type="button" className="btn-secondary" onClick={() => setShowImport(true)}>
             <UploadIcon size={16} />
-            <span>Nhập xe Excel / JSON</span>
+            <span>Nhập Excel / JSON</span>
           </button>
           <button type="button" className="btn-amber" onClick={() => setShowCreate(true)}>
             <PlusIcon size={16} />
@@ -400,7 +400,7 @@ function Repairs() {
                   return (
                     <tr key={o.RepairOrderID}>
                       <td data-label="Mã phiếu"><span className="code-pill">{o.RepairOrderCode}</span></td>
-                      <td data-label="Khách hàng"><strong>{o.CustomerName}</strong></td>
+                      <td data-label="Khách hàng" data-card-primary="true"><strong>{o.CustomerName}</strong></td>
                       <td data-label="Xe">{[o.DeviceType, o.Brand, o.Model].filter(Boolean).join(' ')}</td>
                       <td data-label="Ngày nhận">{new Date(o.ReceivedDate).toLocaleDateString('vi-VN')}</td>
                       <td data-label="Trạng thái">

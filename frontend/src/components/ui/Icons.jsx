@@ -327,6 +327,18 @@ export const ChevronRightIcon = (p) => (
   </Svg>
 );
 
+export const ChevronDownIcon = (p) => (
+  <Svg {...p}>
+    <polyline points="6 9 12 15 18 9" />
+  </Svg>
+);
+
+export const ZapIcon = (p) => (
+  <Svg {...p}>
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </Svg>
+);
+
 export const TrendUpIcon = (p) => (
   <Svg {...p}>
     <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
@@ -453,5 +465,14 @@ export const LinkIcon = (p) => (
     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
   </Svg>
 );
+
+export const MoreHorizontalIcon = (p) => (
+  <Svg {...p}>
+    <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" />
+  </Svg>
+);
+
 
 

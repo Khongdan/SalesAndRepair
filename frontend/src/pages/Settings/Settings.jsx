@@ -76,11 +76,11 @@ function StoreInfoTab() {
           <div className="form-row">
             <label>
               Số điện thoại
-              <input value={form.phone} onChange={handleChange('phone')} />
+              <input type="tel" inputMode="tel" value={form.phone} onChange={handleChange('phone')} />
             </label>
             <label>
               Email
-              <input value={form.email} onChange={handleChange('email')} />
+              <input type="email" value={form.email} onChange={handleChange('email')} />
             </label>
           </div>
           <div className="form-row">
@@ -198,13 +198,13 @@ function CategoriesTab() {
       {loading && <StateBanner type="loading" />}
       {!loading && categories.length === 0 && <StateBanner type="empty" />}
       {!loading && categories.length > 0 && (
-        <table className="data-table">
+        <table className="data-table responsive-cards">
           <thead><tr><th>Tên danh mục</th><th>Mô tả</th><th></th></tr></thead>
           <tbody>
             {categories.map((c) => (
               <tr key={c.CategoryID}>
-                <td><strong>{c.CategoryName}</strong></td>
-                <td>{c.Description || '—'}</td>
+                <td data-label="Tên danh mục" data-card-primary="true"><strong>{c.CategoryName}</strong></td>
+                <td data-label="Mô tả">{c.Description || '—'}</td>
                 <td className="table-actions">
                   <button type="button" className="btn-link" onClick={() => openEdit(c)}>
                     <EditIcon size={14} /> Sửa
@@ -310,14 +310,14 @@ function RepairServicesTab() {
       {loading && <StateBanner type="loading" />}
       {!loading && services.length === 0 && <StateBanner type="empty" />}
       {!loading && services.length > 0 && (
-        <table className="data-table">
+        <table className="data-table responsive-cards">
           <thead><tr><th>Tên dịch vụ</th><th className="num">Giá mặc định</th><th>Mô tả</th><th></th></tr></thead>
           <tbody>
             {services.map((s) => (
               <tr key={s.RepairServiceID}>
-                <td><strong>{s.ServiceName}</strong></td>
-                <td className="num"><strong>{Number(s.DefaultPrice).toLocaleString('vi-VN')} đ</strong></td>
-                <td>{s.Description || '—'}</td>
+                <td data-label="Tên dịch vụ" data-card-primary="true"><strong>{s.ServiceName}</strong></td>
+                <td data-label="Giá mặc định" className="num"><strong>{Number(s.DefaultPrice).toLocaleString('vi-VN')} đ</strong></td>
+                <td data-label="Mô tả">{s.Description || '—'}</td>
                 <td className="table-actions">
                   <button type="button" className="btn-link" onClick={() => openEdit(s)}>
                     <EditIcon size={14} /> Sửa
@@ -341,7 +341,7 @@ function RepairServicesTab() {
             </label>
             <label>
               Giá mặc định (đ)
-              <input type="number" min="0" value={form.defaultPrice} onChange={(e) => setForm((p) => ({ ...p, defaultPrice: e.target.value }))} />
+              <input type="number" inputMode="numeric" min="0" value={form.defaultPrice} onChange={(e) => setForm((p) => ({ ...p, defaultPrice: e.target.value }))} />
             </label>
             <label>
               Mô tả

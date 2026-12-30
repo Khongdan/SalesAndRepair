@@ -68,7 +68,7 @@ function WarrantyFormModal({ onSubmit, onClose }) {
           </label>
           <label>
             Thời hạn (tháng) *
-            <input type="number" min="1" value={form.warrantyMonths} onChange={handleChange('warrantyMonths')} required />
+            <input type="number" inputMode="numeric" min="1" value={form.warrantyMonths} onChange={handleChange('warrantyMonths')} required />
           </label>
         </div>
         <div className="form-row">
@@ -78,7 +78,7 @@ function WarrantyFormModal({ onSubmit, onClose }) {
           </label>
           <label>
             Số điện thoại
-            <input value={form.customerPhone} onChange={handleChange('customerPhone')} placeholder="VD: 0912345678" />
+            <input type="tel" inputMode="tel" value={form.customerPhone} onChange={handleChange('customerPhone')} placeholder="VD: 0912345678" />
           </label>
         </div>
         <div className="form-row">
@@ -202,7 +202,11 @@ function Warranty() {
         </div>
       </div>
 
-      <div className="warranty-hero">
+      <section className="studio-banner warranty-hero" aria-label="Tra cứu bảo hành nhanh">
+        <div className="studio-eyebrow">
+          <span className="studio-eyebrow-dot" />
+          <span>TRA CỨU BẢO HÀNH NHANH</span>
+        </div>
         <p>
           Nhập số điện thoại khách hàng, tên khách, biển số xe / số khung, hoặc mã đơn/phiếu bảo hành
           để lọc nhanh. Để trống để xem toàn bộ danh sách bảo hành gần đây.
@@ -212,6 +216,7 @@ function Warranty() {
           <div className="search-input-wrap">
             <SearchIcon size={17} />
             <input
+              type="search"
               placeholder="VD: 0912345678, 59-P1 123.45, BH001, SO0001..."
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
@@ -227,7 +232,13 @@ function Warranty() {
             </button>
           )}
         </form>
-      </div>
+
+        <div className="studio-banner-chips">
+          <span className="studio-chip">SĐT khách hàng</span>
+          <span className="studio-chip">Biển số / Số khung</span>
+          <span className="studio-chip">Mã SO / RO / BH</span>
+        </div>
+      </section>
 
       {loading && <StateBanner type="loading" />}
       {!loading && error && <StateBanner type="error" message={error} />}
@@ -243,7 +254,7 @@ function Warranty() {
 
       {!loading && !error && results.length > 0 && (
         <div className="table-wrap">
-          <table className="data-table">
+          <table className="data-table responsive-cards">
             <thead>
               <tr>
                 <th>Loại</th>
@@ -258,21 +269,21 @@ function Warranty() {
             <tbody>
               {results.map((r) => (
                 <tr key={`${r.isManual ? 'M' : r.type}-${r.orderId}-${r.orderCode}`}>
-                  <td>
+                  <td data-label="Loại">
                     <span className={`badge badge-dot ${r.type === 'REPAIR' ? 'badge-warning' : 'badge-primary'}`}>
                       {TYPE_LABEL[r.type] || r.type}
                     </span>
                   </td>
-                  <td><span className="code-pill">{r.orderCode}</span></td>
-                  <td><strong>{r.customerName || 'Khách vãng lai'}</strong></td>
-                  <td className="mono">{r.customerPhone || '—'}</td>
-                  <td>
+                  <td data-label="Mã đơn / BH"><span className="code-pill">{r.orderCode}</span></td>
+                  <td data-label="Khách hàng" data-card-primary="true"><strong>{r.customerName || 'Khách vãng lai'}</strong></td>
+                  <td data-label="Số điện thoại" className="mono">{r.customerPhone || '—'}</td>
+                  <td data-label="Sản phẩm / Xe">
                     <div>{r.itemName}</div>
                     {r.serialOrPlate && <div className="order-item-code">{r.serialOrPlate}</div>}
                   </td>
-                  <td><WarrantyBadge warrantyMonths={r.warrantyMonths} warrantyExpiry={r.warrantyExpiry} /></td>
-                  <td className="table-actions">
-                    {r.isManual ? (
+                  <td data-label="Bảo hành"><WarrantyBadge warrantyMonths={r.warrantyMonths} warrantyExpiry={r.warrantyExpiry} /></td>
+                  {r.isManual ? (
+                    <td className="table-actions">
                       <button
                         type="button"
                         className="btn-link btn-link-danger"
@@ -280,8 +291,8 @@ function Warranty() {
                       >
                         <TrashIcon size={14} /> Xóa
                       </button>
-                    ) : null}
-                  </td>
+                    </td>
+                  ) : <td className="table-actions table-actions-empty" />}
                 </tr>
               ))}
             </tbody>

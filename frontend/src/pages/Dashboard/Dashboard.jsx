@@ -62,15 +62,16 @@ function Dashboard() {
   if (!data) return null;
 
   const isLight = theme === 'light';
-  const gridColor = isLight ? '#C3CCD9' : '#1F2B3B';
-  const axisColor = isLight ? '#475569' : '#8A99AE';
-  const primaryColor = isLight ? '#0F766E' : '#14B8A6';
-  const accentColor = isLight ? '#B45309' : '#F59E0B';
+  const gridColor = isLight ? '#E2E8F0' : '#1E293B';
+  const axisColor = isLight ? '#64748B' : '#94A3B8';
+  const primaryColor = isLight ? '#0D9488' : '#14B8A6';
+  const accentColor = isLight ? '#D97706' : '#F59E0B';
   const tooltipStyle = {
-    background: isLight ? '#E8ECF2' : '#121821',
-    border: `1px solid ${isLight ? '#AAB6C7' : '#2B3B50'}`,
-    borderRadius: 10,
-    color: isLight ? '#182230' : '#EEF2F7',
+    background: isLight ? '#FFFFFF' : '#111722',
+    border: `1px solid ${isLight ? '#CBD5E1' : '#2B3B50'}`,
+    borderRadius: 12,
+    boxShadow: isLight ? '0 10px 30px rgba(15, 23, 42, 0.12)' : '0 12px 32px rgba(0, 0, 0, 0.48)',
+    color: isLight ? '#0F172A' : '#F1F5F9',
     fontSize: 13,
   };
 
@@ -89,12 +90,39 @@ function Dashboard() {
 
   return (
     <div>
-      <div className="dashboard-welcome">
-        <div>
+      <section className="studio-banner dashboard-welcome" aria-label="Tổng quan nhanh hôm nay">
+        <div className="dashboard-welcome-copy">
+          <div className="studio-eyebrow">
+            <span className="studio-eyebrow-dot is-live" />
+            <span>TỔNG QUAN VẬN HÀNH</span>
+            <span className="studio-eyebrow-date">{todayLabel}</span>
+          </div>
           <h1>Chào mừng trở lại</h1>
-          <p style={{ textTransform: 'capitalize' }}>{todayLabel} · Tình hình kinh doanh &amp; xưởng sửa chữa</p>
+          <p>
+            Theo dõi nhanh doanh thu, xưởng sửa chữa và tồn kho theo thời gian thực.
+          </p>
+          <div className="studio-banner-chips">
+            <span className="studio-chip">
+              <SalesIcon size={13} />
+              <strong>{data.todayOrderCount}</strong> đơn hôm nay
+            </span>
+            <span className="studio-chip studio-chip-amber">
+              <RepairsIcon size={13} />
+              <strong>{data.activeRepairs}</strong> xe đang sửa
+            </span>
+            {lowStockAll.length > 0 && (
+              <button
+                type="button"
+                className="studio-chip studio-chip-danger"
+                onClick={() => navigate('/inventory')}
+              >
+                <AlertTriangleIcon size={13} />
+                <strong>{lowStockAll.length}</strong> sắp hết hàng
+              </button>
+            )}
+          </div>
         </div>
-        <div className="page-header-actions">
+        <div className="page-header-actions dashboard-welcome-actions">
           <button type="button" className="btn-primary" onClick={() => navigate('/sales')}>
             <PlusIcon size={16} />
             <span>Tạo đơn bán hàng</span>
@@ -104,7 +132,7 @@ function Dashboard() {
             <span>Tiếp nhận sửa xe</span>
           </button>
         </div>
-      </div>
+      </section>
 
       <div className="stat-grid">
         <StatCard label="Doanh thu hôm nay" value={money(data.todayRevenue)} icon={CashIcon} sub={`${data.todayOrderCount} đơn bán hàng hôm nay`} />
@@ -131,7 +159,7 @@ function Dashboard() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                 <XAxis dataKey="day" stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
+                <YAxis width={46} stroke={axisColor} fontSize={11.5} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
                 <Tooltip formatter={(v) => [money(v), 'Doanh thu']} contentStyle={tooltipStyle} />
                 <Area type="monotone" dataKey="revenue" stroke={primaryColor} strokeWidth={2.4} fill="url(#revGradient)" dot={false} activeDot={{ r: 5 }} />
               </AreaChart>
@@ -147,7 +175,7 @@ function Dashboard() {
             <BarChart data={salesVsRepairData} margin={{ top: 6, right: 12, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
               <XAxis dataKey="name" stroke={axisColor} fontSize={12.5} tickLine={false} axisLine={false} />
-              <YAxis stroke={axisColor} fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
+              <YAxis width={46} stroke={axisColor} fontSize={11.5} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000000).toFixed(1)}tr`} />
               <Tooltip formatter={(v) => [money(v), 'Doanh thu']} contentStyle={tooltipStyle} cursor={{ fill: isLight ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.04)' }} />
               <Bar dataKey="value" radius={[10, 10, 0, 0]} maxBarSize={76}>
                 {salesVsRepairData.map((entry) => (
@@ -166,15 +194,15 @@ function Dashboard() {
             <button type="button" className="btn-link" onClick={() => navigate('/sales')}>Xem tất cả</button>
           </div>
           {data.recentSales.length === 0 ? <StateBanner type="empty" /> : (
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày</th><th className="num">Thành tiền</th></tr></thead>
               <tbody>
                 {data.recentSales.map((o) => (
                   <tr key={o.SalesOrderCode}>
-                    <td><span className="code-pill">{o.SalesOrderCode}</span></td>
-                    <td>{o.CustomerName || 'Khách vãng lai'}</td>
-                    <td>{new Date(o.OrderDate).toLocaleDateString('vi-VN')}</td>
-                    <td className="num"><strong>{money(o.FinalAmount)}</strong></td>
+                    <td data-label="Mã đơn"><span className="code-pill">{o.SalesOrderCode}</span></td>
+                    <td data-label="Khách hàng" data-card-primary="true">{o.CustomerName || 'Khách vãng lai'}</td>
+                    <td data-label="Ngày">{new Date(o.OrderDate).toLocaleDateString('vi-VN')}</td>
+                    <td data-label="Thành tiền" className="num"><strong>{money(o.FinalAmount)}</strong></td>
                   </tr>
                 ))}
               </tbody>
@@ -188,19 +216,19 @@ function Dashboard() {
             <button type="button" className="btn-link" onClick={() => navigate('/repairs')}>Xem tất cả</button>
           </div>
           {data.recentRepairs.length === 0 ? <StateBanner type="empty" /> : (
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead><tr><th>Mã phiếu</th><th>Khách hàng</th><th>Trạng thái</th><th>Ngày nhận</th></tr></thead>
               <tbody>
                 {data.recentRepairs.map((r) => (
                   <tr key={r.RepairOrderCode}>
-                    <td><span className="code-pill">{r.RepairOrderCode}</span></td>
-                    <td>{r.CustomerName}</td>
-                    <td>
+                    <td data-label="Mã phiếu"><span className="code-pill">{r.RepairOrderCode}</span></td>
+                    <td data-label="Khách hàng" data-card-primary="true">{r.CustomerName}</td>
+                    <td data-label="Trạng thái">
                       <span className={`badge badge-dot ${repairStatusBadgeClass(r.Status)}`}>
                         {r.Status}
                       </span>
                     </td>
-                    <td>{new Date(r.ReceivedDate).toLocaleDateString('vi-VN')}</td>
+                    <td data-label="Ngày nhận">{new Date(r.ReceivedDate).toLocaleDateString('vi-VN')}</td>
                   </tr>
                 ))}
               </tbody>

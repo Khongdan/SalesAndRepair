@@ -100,7 +100,7 @@ function ProductForm({ initial, categories, onSubmit, onCancel, isEdit }) {
       <form className="entity-form" onSubmit={handleSubmit}>
         <div className="form-row">
           {isEdit && (
-            <label style={{ maxWidth: 160 }}>
+            <label className="form-field-sm">
               Mã sản phẩm
               <input className="mono" value={form.productCode} disabled />
             </label>
@@ -113,7 +113,7 @@ function ProductForm({ initial, categories, onSubmit, onCancel, isEdit }) {
                 value={form.barcode}
                 onChange={handleChange('barcode')}
                 onKeyDown={handleBarcodeKeyDown}
-                placeholder="Quét hoặc nhập mã vạch trên vỏ hộp..."
+                placeholder="Quét hoặc nhập mã vạch..."
                 maxLength={100}
               />
               <button
@@ -148,10 +148,11 @@ function ProductForm({ initial, categories, onSubmit, onCancel, isEdit }) {
           </label>
           {form.hasWarranty ? (
             <div className="warranty-months-row">
-              <label style={{ maxWidth: 180 }}>
+              <label className="form-field-sm">
                 Thời hạn mặc định (tháng) *
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   max="120"
                   value={form.defaultWarrantyMonths}
@@ -220,23 +221,23 @@ function ProductForm({ initial, categories, onSubmit, onCancel, isEdit }) {
         <div className="form-row">
           <label>
             Giá nhập (đ)
-            <input type="number" min="0" value={form.importPrice} onChange={handleChange('importPrice')} />
+            <input type="number" inputMode="numeric" min="0" value={form.importPrice} onChange={handleChange('importPrice')} />
           </label>
           <label>
             Giá bán (đ)
-            <input type="number" min="0" value={form.salePrice} onChange={handleChange('salePrice')} />
+            <input type="number" inputMode="numeric" min="0" value={form.salePrice} onChange={handleChange('salePrice')} />
           </label>
         </div>
         <div className="form-row">
           {!isEdit && (
             <label>
               Số lượng tồn ban đầu
-              <input type="number" min="0" value={form.quantity} onChange={handleChange('quantity')} />
+              <input type="number" inputMode="numeric" min="0" value={form.quantity} onChange={handleChange('quantity')} />
             </label>
           )}
           <label>
             Mức tồn tối thiểu
-            <input type="number" min="0" value={form.minStock} onChange={handleChange('minStock')} />
+            <input type="number" inputMode="numeric" min="0" value={form.minStock} onChange={handleChange('minStock')} />
           </label>
         </div>
         <div className="form-row">
@@ -378,6 +379,7 @@ function Products() {
         <div className="search-input-wrap">
           <SearchIcon size={16} />
           <input
+            type="search"
             placeholder="Tìm theo tên, mã SP hoặc mã vạch..."
             value={search}
             onChange={(e) => { setPage(1); setSearch(e.target.value); }}
@@ -398,7 +400,7 @@ function Products() {
       {!loading && !error && products.length > 0 && (
         <>
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr>
                   <th style={{ width: 56 }}>Ảnh</th>
@@ -415,12 +417,12 @@ function Products() {
               <tbody>
                 {products.map((p) => (
                   <tr key={p.ProductID}>
-                    <td>
+                    <td data-label="Ảnh" className="card-thumb-cell">
                       {p.ImageURL
                         ? <ClickableImage src={resolveImageUrl(p.ImageURL)} alt={p.ProductName} className="product-thumb" />
                         : <span className="product-thumb-empty"><ImageIcon size={16} /></span>}
                     </td>
-                    <td>
+                    <td data-label="Mã SP">
                       <span className="code-pill">{p.ProductCode}</span>
                       {p.Barcode && (
                         <div className="barcode-sub-pill mono" title="Mã vạch sản phẩm">
@@ -429,7 +431,7 @@ function Products() {
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Sản phẩm" data-card-primary="true">
                       <strong>{p.ProductName}</strong>
                       {(p.Brand || p.Model) && (
                         <div className="order-item-code" style={{ fontFamily: 'var(--font-sans)' }}>
@@ -437,12 +439,12 @@ function Products() {
                         </div>
                       )}
                     </td>
-                    <td>{p.CategoryName || '—'}</td>
-                    <td className="num"><strong>{Number(p.SalePrice).toLocaleString('vi-VN')} đ</strong></td>
-                    <td className={`num ${p.Quantity <= p.MinStock ? 'low-stock' : ''}`}>
+                    <td data-label="Danh mục">{p.CategoryName || '—'}</td>
+                    <td data-label="Giá bán" className="num"><strong>{Number(p.SalePrice).toLocaleString('vi-VN')} đ</strong></td>
+                    <td data-label="Tồn kho" className={`num ${p.Quantity <= p.MinStock ? 'low-stock' : ''}`}>
                       {p.Quantity} <span style={{ color: 'var(--color-muted)', fontWeight: 400 }}>{p.Unit}</span>
                     </td>
-                    <td>
+                    <td data-label="Bảo hành">
                       {Number(p.DefaultWarrantyMonths) > 0 ? (
                         <span className="badge badge-primary">
                           <WarrantyIcon size={12} /> BH {p.DefaultWarrantyMonths} tháng
@@ -451,7 +453,7 @@ function Products() {
                         <span className="badge badge-neutral">Không BH</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Trạng thái">
                       <span className={`badge badge-dot badge-${p.Status}`}>
                         {STATUS_LABELS[p.Status] || p.Status}
                       </span>

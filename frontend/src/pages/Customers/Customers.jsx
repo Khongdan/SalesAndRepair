@@ -48,11 +48,11 @@ function CustomerForm({ initial, onSubmit, onCancel }) {
       <div className="form-row">
         <label>
           Số điện thoại
-          <input value={form.phone} onChange={handleChange('phone')} />
+          <input type="tel" inputMode="tel" value={form.phone} onChange={handleChange('phone')} />
         </label>
         <label>
           Email
-          <input value={form.email} onChange={handleChange('email')} />
+          <input type="email" value={form.email} onChange={handleChange('email')} />
         </label>
       </div>
       <label>
@@ -100,22 +100,22 @@ function CustomerHistory({ customer, onClose }) {
           {history.purchases.length === 0 ? (
             <StateBanner type="empty" message="Chưa có đơn mua hàng" />
           ) : (
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead><tr><th>Mã đơn</th><th>Ngày</th><th className="num">Thành tiền</th><th>Thanh toán</th><th>Bảo hành</th></tr></thead>
               <tbody>
                 {history.purchases.map((p) => {
                   const remaining = Number(p.FinalAmount) - Number(p.PaidAmount || 0);
                   return (
                     <tr key={p.SalesOrderID}>
-                      <td><span className="code-pill">{p.SalesOrderCode}</span></td>
-                      <td>{new Date(p.OrderDate).toLocaleDateString('vi-VN')}</td>
-                      <td className="num"><strong>{Number(p.FinalAmount).toLocaleString('vi-VN')} đ</strong></td>
-                      <td>
+                      <td data-label="Mã đơn"><span className="code-pill">{p.SalesOrderCode}</span></td>
+                      <td data-label="Ngày">{new Date(p.OrderDate).toLocaleDateString('vi-VN')}</td>
+                      <td data-label="Thành tiền" className="num"><strong>{Number(p.FinalAmount).toLocaleString('vi-VN')} đ</strong></td>
+                      <td data-label="Thanh toán">
                         {remaining > 0
                           ? <span className="badge badge-dot badge-danger">Nợ {remaining.toLocaleString('vi-VN')} đ</span>
                           : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
                       </td>
-                      <td>
+                      <td data-label="Bảo hành">
                         {p.WarrantyExpiry
                           ? <WarrantyBadge warrantyMonths={1} warrantyExpiry={p.WarrantyExpiry} />
                           : <span className="badge badge-dot badge-warranty-NONE">Không bảo hành</span>}
@@ -133,23 +133,23 @@ function CustomerHistory({ customer, onClose }) {
           {history.repairs.length === 0 ? (
             <StateBanner type="empty" message="Chưa có phiếu sửa chữa" />
           ) : (
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead><tr><th>Mã phiếu</th><th>Xe</th><th>Ngày nhận</th><th>Trạng thái</th><th>Thanh toán</th><th>Bảo hành</th></tr></thead>
               <tbody>
                 {history.repairs.map((r) => {
                   const remaining = Number(r.TotalCost || 0) - Number(r.PaidAmount || 0);
                   return (
                     <tr key={r.RepairOrderID}>
-                      <td><span className="code-pill">{r.RepairOrderCode}</span></td>
-                      <td>{[r.Brand, r.Model].filter(Boolean).join(' ') || '—'}</td>
-                      <td>{new Date(r.ReceivedDate).toLocaleDateString('vi-VN')}</td>
-                      <td><span className="badge badge-dot badge-info">{r.Status}</span></td>
-                      <td>
+                      <td data-label="Mã phiếu"><span className="code-pill">{r.RepairOrderCode}</span></td>
+                      <td data-label="Xe">{[r.Brand, r.Model].filter(Boolean).join(' ') || '—'}</td>
+                      <td data-label="Ngày nhận">{new Date(r.ReceivedDate).toLocaleDateString('vi-VN')}</td>
+                      <td data-label="Trạng thái"><span className="badge badge-dot badge-info">{r.Status}</span></td>
+                      <td data-label="Thanh toán">
                         {remaining > 0
                           ? <span className="badge badge-dot badge-danger">Nợ {remaining.toLocaleString('vi-VN')} đ</span>
                           : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
                       </td>
-                      <td><WarrantyBadge warrantyMonths={r.WarrantyMonths} warrantyExpiry={r.WarrantyExpiry} /></td>
+                      <td data-label="Bảo hành"><WarrantyBadge warrantyMonths={r.WarrantyMonths} warrantyExpiry={r.WarrantyExpiry} /></td>
                     </tr>
                   );
                 })}
@@ -243,7 +243,8 @@ function Customers() {
         <div className="search-input-wrap">
           <SearchIcon size={16} />
           <input
-            placeholder="Tìm theo tên, SĐT hoặc mã khách hàng..."
+            type="search"
+            placeholder="Tìm tên, SĐT hoặc mã khách..."
             value={search}
             onChange={(e) => { setPage(1); setSearch(e.target.value); }}
           />
@@ -257,22 +258,22 @@ function Customers() {
       {!loading && !error && customers.length > 0 && (
         <>
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr><th>Mã KH</th><th>Khách hàng</th><th>Số điện thoại</th><th>Email</th><th></th></tr>
               </thead>
               <tbody>
                 {customers.map((c) => (
                   <tr key={c.CustomerID}>
-                    <td><span className="code-pill">{c.CustomerCode}</span></td>
-                    <td>
+                    <td data-label="Mã KH"><span className="code-pill">{c.CustomerCode}</span></td>
+                    <td data-label="Khách hàng" data-card-primary="true">
                       <div className="customer-cell">
                         <span className="user-avatar user-avatar-sm">{getInitials(c.FullName)}</span>
                         <strong>{c.FullName}</strong>
                       </div>
                     </td>
-                    <td className="mono">{c.Phone || '—'}</td>
-                    <td>{c.Email || '—'}</td>
+                    <td data-label="Số điện thoại" className="mono">{c.Phone || '—'}</td>
+                    <td data-label="Email">{c.Email || '—'}</td>
                     <td className="table-actions">
                       <button type="button" className="btn-link" onClick={() => setHistoryCustomer(c)}>
                         <HistoryIcon size={14} /> Lịch sử
