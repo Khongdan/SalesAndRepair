@@ -10,6 +10,7 @@ import Repairs from './pages/Repairs/Repairs.jsx';
 import Warranty from './pages/Warranty/Warranty.jsx';
 import Reports from './pages/Reports/Reports.jsx';
 import Settings from './pages/Settings/Settings.jsx';
+import More from './pages/More/More.jsx';
 import PublicProduct from './pages/Public/PublicProduct.jsx';
 import RemoteScanner from './pages/RemoteScanner/RemoteScanner.jsx';
 
@@ -34,6 +35,7 @@ function App() {
         <Route path="warranty" element={<Warranty />} />
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="more" element={<More />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,43 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar.jsx';
 import Header from '../components/Header.jsx';
 import MobileBottomNav from '../components/MobileBottomNav.jsx';
 
-// Layout tổng thể: Sidebar bên trái + Header phía trên + nội dung chính ở giữa.
-// Responsive: trên điện thoại có thêm MobileBottomNav cố định ở đáy màn hình,
-// Sidebar chuyển thành ngăn kéo mở từ nút hamburger hoặc tab "Thêm".
+// Layout tổng thể:
+// - Desktop (> 768px): Sidebar cố định bên trái + Header + nội dung chính.
+// - Mobile (<= 768px): Ẩn hoàn toàn Sidebar máy tính, dùng thanh điều hướng 5 tab dưới cùng
+//   (Tổng quan | Bán hàng | Sửa chữa | Sản phẩm | Thêm) cùng nút Quay lại gốc trên Header cho các trang con.
 function MainLayout() {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  // Tự đóng menu mobile mỗi khi chuyển trang.
+  // Luôn đưa cuộn trang về đầu mỗi khi chuyển màn hình (tránh trang con mở ở vị trí cuộn cũ trên mobile).
   useEffect(() => {
-    setMobileNavOpen(false);
-  }, [location.pathname]);
-
-  // Khóa cuộn nền khi ngăn kéo menu mobile đang mở.
-  useEffect(() => {
-    if (!mobileNavOpen) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [mobileNavOpen]);
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <div className="app-shell">
-      <Sidebar isOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+      <Sidebar />
       <div className="app-main">
-        <Header onToggleMenu={() => setMobileNavOpen((v) => !v)} />
+        <Header />
         <main className="app-content">
           <Outlet />
         </main>
-        <MobileBottomNav
-          menuOpen={mobileNavOpen}
-          onOpenMore={() => setMobileNavOpen((v) => !v)}
-        />
+        <MobileBottomNav />
       </div>
     </div>
   );

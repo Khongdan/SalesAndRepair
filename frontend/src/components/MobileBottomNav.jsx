@@ -15,16 +15,16 @@ const PRIMARY_TABS = [
   { label: 'Sản phẩm', path: '/products', icon: ProductsIcon },
 ];
 
-const SECONDARY_PATHS = new Set(['/inventory', '/warranty', '/customers', '/reports', '/settings']);
+const MORE_SUBPATHS = new Set(['/more', '/inventory', '/warranty', '/customers', '/reports', '/settings']);
 
 /**
- * Thanh điều hướng dưới cùng dành riêng cho điện thoại (<= 768px).
- * Giới hạn đúng 5 mục chính trong vùng ngón cái (theo chuẩn ui-ux-pro-max):
- * 4 nghiệp vụ dùng thường xuyên nhất + nút "Thêm" mở ngăn kéo cho Kho, Bảo hành, Khách hàng, Báo cáo, Cài đặt.
+ * Thanh điều hướng dưới cùng dạng app gốc cho điện thoại (<= 768px).
+ * Gồm đúng 5 tab chính trong vùng ngón cái:
+ * Tổng quan | Bán hàng | Sửa chữa | Sản phẩm | Thêm (mở trang trung tâm /more, không bật sidebar PC).
  */
-function MobileBottomNav({ menuOpen, onOpenMore }) {
+function MobileBottomNav() {
   const location = useLocation();
-  const isMoreActive = menuOpen || SECONDARY_PATHS.has(location.pathname);
+  const isMoreActive = MORE_SUBPATHS.has(location.pathname);
 
   return (
     <nav className="mobile-bottom-nav" aria-label="Điều hướng nhanh điện thoại">
@@ -35,7 +35,7 @@ function MobileBottomNav({ menuOpen, onOpenMore }) {
             key={item.path}
             to={item.path}
             end={item.end}
-            className={({ isActive }) => `mobile-bottom-nav-item ${isActive && !menuOpen ? 'is-active' : ''}`}
+            className={({ isActive }) => `mobile-bottom-nav-item ${isActive ? 'is-active' : ''}`}
           >
             <span className="mobile-bottom-nav-icon">
               <Icon size={20} />
@@ -45,18 +45,16 @@ function MobileBottomNav({ menuOpen, onOpenMore }) {
         );
       })}
 
-      <button
-        type="button"
+      <NavLink
+        to="/more"
         className={`mobile-bottom-nav-item ${isMoreActive ? 'is-active' : ''}`}
-        onClick={onOpenMore}
-        aria-expanded={menuOpen}
-        aria-label="Mở thêm danh mục điều hướng"
+        aria-label="Mở trang Thêm và tiện ích"
       >
         <span className="mobile-bottom-nav-icon">
           <MoreHorizontalIcon size={20} />
         </span>
         <span className="mobile-bottom-nav-label">Thêm</span>
-      </button>
+      </NavLink>
     </nav>
   );
 }

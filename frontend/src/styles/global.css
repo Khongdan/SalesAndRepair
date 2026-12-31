@@ -495,7 +495,8 @@ button, input, select, textarea, optgroup {
 
 /* Desktop defaults cho các thành phần dành riêng cho điện thoại */
 .mobile-bottom-nav,
-.pos-mobile-tabs,
+.mobile-back-btn,
+.mobile-header-brand,
 .pos-mobile-cart-bar,
 .modal-sheet-handle,
 .mobile-only-inline {
@@ -3828,13 +3829,442 @@ button, input, select, textarea, optgroup {
 }
 
 /* =====================================================================
+   NATIVE MOBILE "MORE" HUB PAGE (/more — Thay thế Sidebar PC trên điện thoại)
+   ===================================================================== */
+.more-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.more-hero-banner {
+  padding: 20px 22px;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.more-hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.more-hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1 1 210px;
+}
+
+.more-hero-emblem {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(20, 184, 166, 0.28);
+}
+
+.more-hero-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.more-hero-text h1 {
+  margin: 0 0 2px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more-hero-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more-hero-settings-btn {
+  flex-shrink: 0;
+}
+
+.more-hero-settings-short {
+  display: none;
+}
+
+.more-hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.more-metric-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  text-align: left;
+  cursor: pointer;
+  min-height: 54px;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.more-metric-pill:hover {
+  border-color: var(--color-primary-border);
+  background: var(--color-surface-hover);
+}
+
+.more-metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.more-metric-value {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.more-metric-pill.is-amber .more-metric-value {
+  color: var(--color-warning);
+}
+
+.more-metric-pill.is-danger {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+}
+
+.more-metric-pill.is-danger .more-metric-value {
+  color: var(--color-danger);
+}
+
+.more-metric-pill.is-success .more-metric-value {
+  color: var(--color-success);
+}
+
+/* Bento 2-column quick cards */
+.more-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.more-bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 15px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--color-shadow-sm), var(--card-inset-highlight);
+  text-align: left;
+  cursor: pointer;
+  min-height: 112px;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.more-bento-card:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
+}
+
+.more-bento-card:active {
+  background: var(--color-surface-2);
+}
+
+.more-bento-primary {
+  background:
+    radial-gradient(160px circle at 100% 0%, var(--color-primary-soft), transparent 72%),
+    var(--color-surface);
+  border-color: var(--color-primary-border);
+}
+
+.more-bento-amber {
+  background:
+    radial-gradient(160px circle at 100% 0%, var(--color-accent-soft), transparent 72%),
+    var(--color-surface);
+  border-color: var(--color-accent-border);
+}
+
+.more-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.more-bento-arrow {
+  color: var(--color-muted);
+}
+
+.more-bento-badge {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.more-bento-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.more-bento-body strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.more-bento-body span {
+  font-size: 12px;
+  color: var(--color-muted);
+  line-height: 1.35;
+}
+
+/* Categorized Native Grouped Menu Lists */
+.more-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.more-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.more-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  padding: 0 4px;
+}
+
+.more-menu-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--color-shadow-sm), var(--card-inset-highlight);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.more-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.more-menu-row:last-child {
+  border-bottom: none;
+}
+
+.more-menu-row:hover {
+  background: var(--color-surface-hover);
+}
+
+.more-menu-row:active {
+  background: var(--color-surface-2);
+}
+
+.more-icon-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.more-icon-tile.is-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.more-icon-tile.tone-primary {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
+}
+
+.more-icon-tile.tone-amber {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+  color: var(--color-warning);
+}
+
+.more-icon-tile.tone-info {
+  background: var(--color-info-soft);
+  border-color: var(--color-info-border);
+  color: var(--color-info);
+}
+
+.more-icon-tile.tone-success {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.more-icon-tile.tone-neutral {
+  background: var(--color-surface-2);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+}
+
+.more-menu-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.more-menu-copy strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.more-menu-copy span {
+  font-size: 12px;
+  color: var(--color-muted);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more-row-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.more-row-chevron {
+  color: var(--color-muted);
+  flex-shrink: 0;
+}
+
+/* Native Switch Toggle inside More Page */
+.more-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s var(--ease-out);
+}
+
+.more-switch.is-on {
+  background: var(--color-primary);
+}
+
+.more-switch-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transform: translateX(0);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.more-switch.is-on .more-switch-thumb {
+  transform: translateX(20px);
+}
+
+.more-pill-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.more-pill-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.more-pill-shortcut:hover {
+  border-color: var(--color-primary-border);
+  background: var(--color-surface-hover);
+}
+
+/* =====================================================================
    RESPONSIVE BREAKPOINTS
    ===================================================================== */
 @media (max-width: 1024px) {
   .dashboard-grid,
   .inventory-grid,
   .pos-grid,
-  .pos-checkout-layout {
+  .pos-checkout-layout,
+  .more-groups-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -3858,42 +4288,46 @@ button, input, select, textarea, optgroup {
 }
 
 @media (max-width: 768px) {
+  /* Ẩn hoàn toàn Sidebar máy tính trên điện thoại — điều hướng 100% qua thanh đáy & trang Thêm (/more) */
+  .sidebar,
+  .sidebar-overlay,
   .hamburger-btn {
+    display: none !important;
+  }
+
+  .mobile-header-brand {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(20, 184, 166, 0.25);
+    flex-shrink: 0;
+  }
+
+  .mobile-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-width: var(--tap-min);
     min-height: var(--tap-min);
+    margin-left: -6px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100dvh;
-    z-index: 60;
-    transform: translateX(-100%);
-    transition: transform 0.22s var(--ease-out);
-    box-shadow: var(--color-shadow-lg);
-    width: min(296px, 84vw);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  .sidebar.sidebar-open {
-    transform: translateX(0);
-  }
-
-  .sidebar-close-btn {
-    display: inline-flex;
-    min-width: var(--tap-min);
-    min-height: var(--tap-min);
-  }
-
-  .sidebar-overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: var(--color-overlay);
-    backdrop-filter: blur(2px);
-    z-index: 55;
+  .mobile-back-btn:active {
+    background: var(--color-surface-hover);
+    border-color: var(--color-primary-border);
   }
 
   .header {
@@ -3902,8 +4336,14 @@ button, input, select, textarea, optgroup {
     padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
   }
 
+  .header-left {
+    gap: 10px;
+  }
+
   .header-title {
-    font-size: 16px;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3918,6 +4358,83 @@ button, input, select, textarea, optgroup {
   .header-user {
     padding-left: 0;
     border-left: none;
+  }
+
+  /* Tinh chỉnh trang Thêm (/more) trên điện thoại */
+  .more-page {
+    gap: 14px;
+  }
+
+  .more-hero-banner {
+    padding: 15px 14px;
+    gap: 12px;
+  }
+
+  .more-hero-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .more-hero-identity {
+    flex: 1 1 auto;
+    gap: 11px;
+  }
+
+  .more-hero-emblem {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .more-hero-text h1 {
+    font-size: 17px;
+  }
+
+  .more-hero-settings-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 9px;
+  }
+
+  .more-hero-settings-full {
+    display: none;
+  }
+
+  .more-hero-settings-short {
+    display: inline;
+  }
+
+  .more-metric-pill {
+    padding: 9px 10px;
+    min-height: 52px;
+  }
+
+  .more-metric-value {
+    font-size: 13px;
+  }
+
+  .more-bento-grid {
+    gap: 10px;
+  }
+
+  .more-bento-card {
+    padding: 13px 13px 12px;
+    min-height: 104px;
+    gap: 12px;
+  }
+
+  .more-bento-body strong {
+    font-size: 14px;
+  }
+
+  .more-groups-grid {
+    gap: 14px;
+  }
+
+  .more-desktop-shortcuts {
+    display: none;
   }
 
   /* Thanh điều hướng đáy cố định trong vùng ngón cái (5 mục chính) */
