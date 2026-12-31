@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Sales &amp; Repair</string>
     <string name="brand_subtitle">Quản lý bán hàng &amp; sửa chữa</string>
+    <string name="cd_server_settings">Cài đặt địa chỉ máy chủ</string>
 
     <!-- Trạng thái CHECKING -->
     <string name="gate_checking_badge">ĐANG KIỂM TRA KẾT NỐI</string>
@@ -12,6 +13,7 @@
     <string name="gate_tailscale_badge">TAILSCALE ĐANG TẮT</string>
     <string name="gate_tailscale_title">Cần bật Tailscale VPN</string>
     <string name="gate_tailscale_desc">Bật mạng riêng Tailscale để kết nối an toàn tới máy chủ cửa hàng.</string>
+    <string name="gate_tailscale_steps">1. Mở Tailscale  →  2. Gạt bật VPN  →  3. Quay lại app tự kết nối</string>
 
     <!-- Trạng thái NO_INTERNET (Giọng văn A) -->
     <string name="gate_offline_badge">KHÔNG CÓ MẠNG</string>
@@ -34,16 +36,17 @@
     <string name="action_retry_connect">Thử kết nối lại</string>
     <string name="action_open_network_settings">Mở cài đặt mạng</string>
     <string name="action_change_server">Đổi địa chỉ máy chủ</string>
+    <string name="action_edit_short">Đổi</string>
 
-    <!-- Chẩn đoán -->
-    <string name="diag_server_label">Máy chủ</string>
-    <string name="diag_network_label">Trạng thái mạng</string>
+    <!-- Bento Chẩn đoán -->
+    <string name="diag_network_tile">MẠNG</string>
+    <string name="diag_vpn_tile">TAILSCALE VPN</string>
+    <string name="diag_server_label">MÁY CHỦ CỬA HÀNG</string>
     <string name="diag_vpn_on">Đã bật</string>
     <string name="diag_vpn_off">Đang tắt</string>
-    <string name="diag_format">Mạng: %1$s · VPN: %2$s</string>
     <string name="transport_wifi">Wi-Fi</string>
-    <string name="transport_cellular">4G/5G</string>
-    <string name="transport_other">Khác</string>
+    <string name="transport_cellular">4G / 5G</string>
+    <string name="transport_other">Mạng khác</string>
     <string name="transport_none">Không có</string>
 
     <!-- Banner nổi mất kết nối giữa phiên -->

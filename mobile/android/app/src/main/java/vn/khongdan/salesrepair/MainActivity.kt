@@ -7,6 +7,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -28,6 +29,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorRes
@@ -37,8 +39,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -73,6 +75,7 @@ class MainActivity : AppCompatActivity() {
     private val probeGeneration = AtomicInteger(0)
 
     private var webViewLoaded = false
+    private var currentIsLightTheme = false
     private var currentGateState: GateState = GateState.CHECKING
     private var pendingTargetUrl: String? = null
     private var launchedExternalGateAction = false
@@ -154,13 +157,17 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+        )
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         serverConfigStore = ServerConfigStore(this)
         networkInspector = AndroidNetworkInspector(this)
+        binding.appVersionPill.text = "v${BuildConfig.VERSION_NAME}"
         applySystemBarsForTheme(isLight = !isSystemNightMode())
 
         setupWindowInsets()
@@ -192,9 +199,19 @@ class MainActivity : AppCompatActivity() {
         binding.shopWebView.onPause()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            applySystemBarsForTheme(currentIsLightTheme)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         binding.shopWebView.onResume()
+        if (!webViewLoaded || binding.connectionGateScroll.isVisible) {
+            applySystemBarsForTheme(isLight = !isSystemNightMode())
+        }
 
         val cameBackFromExternalAction = launchedExternalGateAction
         launchedExternalGateAction = false
@@ -458,6 +475,10 @@ class MainActivity : AppCompatActivity() {
             openServerUrlSettings()
         }
 
+        binding.headerSettingsButton.setOnClickListener {
+            openServerUrlSettings()
+        }
+
         binding.floatingOpenTailscaleBtn.setOnClickListener {
             launchedExternalGateAction = true
             networkInspector.openTailscaleOrFallback()
@@ -621,8 +642,30 @@ class MainActivity : AppCompatActivity() {
         binding.diagServerUrl.text = serverUrl
         binding.diagServerUrl.contentDescription = "${getString(R.string.diag_server_label)}: $hostDisplay"
 
-        val vpnLabel = getString(if (snapshot.hasVpn) R.string.diag_vpn_on else R.string.diag_vpn_off)
-        binding.diagNetworkStatus.text = getString(R.string.diag_format, snapshot.transportLabel, vpnLabel)
+        // Cập nhật 2 Bento Tile: Mạng & Tailscale VPN
+        binding.diagNetworkValue.text = snapshot.transportLabel
+        val netColor = ContextCompat.getColor(
+            this,
+            if (snapshot.hasInternet) R.color.ws_success else R.color.ws_danger
+        )
+        binding.diagNetworkDot.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(netColor)
+        }
+
+        val vpnColor = ContextCompat.getColor(
+            this,
+            if (snapshot.hasVpn) R.color.ws_primary else R.color.ws_warning
+        )
+        binding.diagVpnValue.setText(if (snapshot.hasVpn) R.string.diag_vpn_on else R.string.diag_vpn_off)
+        binding.diagVpnValue.setTextColor(vpnColor)
+        binding.diagVpnDot.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(vpnColor)
+        }
+
+        binding.tailscaleQuickSteps.visibility =
+            if (state == GateState.TAILSCALE_OFF) View.VISIBLE else View.GONE
 
         val tailscaleInstalled = networkInspector.isTailscaleInstalled()
 
@@ -750,8 +793,13 @@ class MainActivity : AppCompatActivity() {
         val borderColor = ContextCompat.getColor(this, borderColorRes)
         val density = resources.displayMetrics.density
 
-        binding.bannerBackdrop.setGlowColor(glowColor)
+        binding.bannerCardLayout.setGlowColor(glowColor)
 
+        binding.statusOrbOuter.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(softBg)
+            setStroke((1f * density).toInt().coerceAtLeast(1), borderColor)
+        }
         binding.statusOrbContainer.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(softBg)
@@ -877,12 +925,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applySystemBarsForTheme(isLight: Boolean) {
+        currentIsLightTheme = isLight
         val bgColor = ContextCompat.getColor(
             this,
             if (isLight) R.color.p_slate_100 else R.color.p_obsidian_950
         )
         binding.rootContainer.setBackgroundColor(bgColor)
-        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = isLight
         controller.isAppearanceLightNavigationBars = isLight
     }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- LAYER 1: PRIMITIVE TOKENS (Workshop Studio) -->
+    <!-- LAYER 1: PRIMITIVE TOKENS (Workshop Studio V1.0.2) -->
     <color name="p_obsidian_950">#080C12</color>
     <color name="p_obsidian_900">#0D131D</color>
     <color name="p_obsidian_850">#111824</color>
@@ -25,6 +25,9 @@
     <color name="p_amber_600">#D97706</color>
     <color name="p_amber_700">#B45309</color>
 
+    <color name="p_emerald_400">#34D399</color>
+    <color name="p_emerald_700">#047857</color>
+
     <color name="p_rose_400">#F87171</color>
     <color name="p_rose_600">#DC2626</color>
     <color name="p_rose_700">#B91C1C</color>
@@ -47,6 +50,9 @@
     <color name="ws_primary_soft">#1C0D9488</color>
     <color name="ws_primary_border">#4D0D9488</color>
 
+    <color name="ws_success">@color/p_emerald_700</color>
+    <color name="ws_success_soft">#1A047857</color>
+
     <color name="ws_warning">@color/p_amber_700</color>
     <color name="ws_warning_soft">#1CD97706</color>
     <color name="ws_warning_border">#47D97706</color>
@@ -55,11 +61,13 @@
     <color name="ws_danger_soft">#17B91C1C</color>
     <color name="ws_danger_border">#42B91C1C</color>
 
-    <color name="ws_banner_grid">#0A0F172A</color>
-    <color name="ws_banner_glow_primary">#210D9488</color>
-    <color name="ws_banner_glow_warning">#1ED97706</color>
-    <color name="ws_banner_glow_danger">#1BB91C1C</color>
+    <color name="ws_banner_grid">#0B0F172A</color>
+    <color name="ws_banner_glow_primary">#240D9488</color>
+    <color name="ws_banner_glow_warning">#22D97706</color>
+    <color name="ws_banner_glow_danger">#1EB91C1C</color>
+    <color name="ws_banner_glow_ambient">#120D9488</color>
+    <color name="ws_card_sheen">#CCFFFFFF</color>
 
-    <color name="ws_floating_banner_bg">#F7FFFFFF</color>
+    <color name="ws_floating_banner_bg">#FAFFFFFF</color>
     <color name="ws_splash_bg">@color/p_slate_100</color>
 </resources>

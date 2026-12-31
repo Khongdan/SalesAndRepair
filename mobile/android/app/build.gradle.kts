@@ -24,8 +24,8 @@ android {
         applicationId = "vn.khongdan.salesrepair"
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull()) ?: 1
-        versionName = System.getenv("ANDROID_VERSION_NAME") ?: "1.0.0"
+        versionCode = (System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull()) ?: 2
+        versionName = System.getenv("ANDROID_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.2"
 
         buildConfigField("String", "DEFAULT_SERVER_URL", "\"https://shop-khongdan.duckdns.org\"")
         buildConfigField("String", "TAILSCALE_PACKAGE", "\"com.tailscale.ipn\"")
