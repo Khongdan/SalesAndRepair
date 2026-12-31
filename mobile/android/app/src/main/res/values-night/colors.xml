@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LAYER 2 & 3: SEMANTIC + COMPONENT TOKENS (DARK — WORKSHOP OBSIDIAN) -->
+    <color name="ws_bg">@color/p_obsidian_950</color>
+    <color name="ws_bg_subtle">@color/p_obsidian_900</color>
+    <color name="ws_surface">@color/p_obsidian_850</color>
+    <color name="ws_surface_2">@color/p_obsidian_800</color>
+    <color name="ws_border">#2994A3B8</color>
+    <color name="ws_border_strong">#4294A3B8</color>
+
+    <color name="ws_text">@color/p_slate_100</color>
+    <color name="ws_text_secondary">@color/p_slate_300</color>
+    <color name="ws_muted">#8FA2BA</color>
+
+    <color name="ws_primary">@color/p_teal_500</color>
+    <color name="ws_primary_dark">@color/p_teal_600</color>
+    <color name="ws_primary_fg">#031A18</color>
+    <color name="ws_primary_soft">#2414B8A6</color>
+    <color name="ws_primary_border">#5714B8A6</color>
+
+    <color name="ws_warning">@color/p_amber_400</color>
+    <color name="ws_warning_soft">#24F59E0B</color>
+    <color name="ws_warning_border">#57F59E0B</color>
+
+    <color name="ws_danger">@color/p_rose_400</color>
+    <color name="ws_danger_soft">#24F87171</color>
+    <color name="ws_danger_border">#57F87171</color>
+
+    <color name="ws_banner_grid">#0BFFFFFF</color>
+    <color name="ws_banner_glow_primary">#2E14B8A6</color>
+    <color name="ws_banner_glow_warning">#29F59E0B</color>
+    <color name="ws_banner_glow_danger">#26F87171</color>
+
+    <color name="ws_floating_banner_bg">#F2111824</color>
+    <color name="ws_splash_bg">@color/p_obsidian_950</color>
+</resources>

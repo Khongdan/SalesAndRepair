@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ws_bg">
+
+    <!-- WebView hiển thị giao diện Sales & Repair -->
+    <WebView
+        android:id="@+id/shopWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Banner nổi gọn khi mất Tailscale giữa phiên (không phá dữ liệu đang nhập trong WebView) -->
+    <LinearLayout
+        android:id="@+id/floatingBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:accessibilityLiveRegion="polite"
+        android:background="@drawable/bg_floating_banner"
+        android:elevation="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/floatingStatusDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:background="@drawable/bg_status_dot"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/floatingMessage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:maxLines="2"
+            android:text="@string/floating_tailscale_lost"
+            android:textColor="@color/ws_text"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/floatingOpenTailscaleBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_btn_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:gravity="center"
+            android:minWidth="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/action_open_tailscale"
+            android:textColor="@color/ws_primary_fg"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/floatingRetryBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_btn_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/plus_jakarta_sans_semibold"
+            android:gravity="center"
+            android:minWidth="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/floating_action_retry"
+            android:textColor="@color/ws_text"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Màn hình Cổng kết nối Tailscale VPN (Workshop Studio) -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/connectionGateScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ws_bg"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/connectionGateContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
+
+            <!-- Header thương hiệu -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_brand_emblem"
+                    android:importantForAccessibility="no">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_brand_wrench"
+                        app:tint="@color/ws_primary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:text="@string/app_name"
+                        android:textColor="@color/ws_text"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/plus_jakarta_sans_regular"
+                        android:text="@string/brand_subtitle"
+                        android:textColor="@color/ws_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Hero Status Banner (lưới kỹ thuật + vầng sáng trạng thái) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/heroBannerCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/ws_surface"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/ws_border"
+                app:strokeWidth="1dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <vn.khongdan.salesrepair.ui.BannerBackdropView
+                        android:id="@+id/bannerBackdrop"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:id="@+id/gateStatusAnnouncement"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:paddingStart="24dp"
+                        android:paddingTop="30dp"
+                        android:paddingEnd="24dp"
+                        android:paddingBottom="28dp">
+
+                        <FrameLayout
+                            android:id="@+id/statusOrbContainer"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
+                            android:background="@drawable/bg_status_orb"
+                            android:importantForAccessibility="no">
+
+                            <ImageView
+                                android:id="@+id/gateStatusIcon"
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_vpn_off"
+                                app:tint="@color/ws_warning" />
+
+                            <ProgressBar
+                                android:id="@+id/gateProgress"
+                                style="?android:attr/progressBarStyle"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:layout_gravity="center"
+                                android:indeterminateTint="@color/ws_primary"
+                                android:visibility="gone" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:id="@+id/gateBadgePill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:background="@drawable/bg_status_pill"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="12dp"
+                            android:paddingTop="5dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="5dp">
+
+                            <View
+                                android:id="@+id/gateBadgeDot"
+                                android:layout_width="7dp"
+                                android:layout_height="7dp"
+                                android:background="@drawable/bg_status_dot"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:id="@+id/gateBadgeText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:fontFamily="@font/plus_jakarta_sans_bold"
+                                android:letterSpacing="0.06"
+                                android:text="@string/gate_checking_badge"
+                                android:textColor="@color/ws_warning"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/gateTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:fontFamily="@font/plus_jakarta_sans_bold"
+                            android:gravity="center"
+                            android:lineSpacingExtra="2dp"
+                            android:text="@string/gate_checking_title"
+                            android:textColor="@color/ws_text"
+                            android:textSize="22sp" />
+
+                        <TextView
+                            android:id="@+id/gateDescription"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="@font/plus_jakarta_sans_regular"
+                            android:gravity="center"
+                            android:lineSpacingExtra="3dp"
+                            android:text="@string/gate_checking_desc"
+                            android:textColor="@color/ws_text_secondary"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Thẻ chẩn đoán gọn -->
+            <LinearLayout
+                android:id="@+id/diagnosticCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_diag_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:text="@string/diag_server_label"
+                    android:textColor="@color/ws_muted"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/diagServerUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="middle"
+                    android:fontFamily="@font/jetbrains_mono_medium"
+                    android:singleLine="true"
+                    android:text="https://shop-khongdan.duckdns.org"
+                    android:textColor="@color/ws_text"
+                    android:textSize="13sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@color/ws_border" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:text="@string/diag_network_label"
+                    android:textColor="@color/ws_muted"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/diagNetworkStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/jetbrains_mono_medium"
+                    android:textColor="@color/ws_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Đẩy vùng nút thao tác 1 tay xuống dưới -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="24dp" />
+
+            <!-- Nút hành động chính (52dp) -->
+            <LinearLayout
+                android:id="@+id/primaryActionButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_btn_primary"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp">
+
+                <ImageView
+                    android:id="@+id/primaryActionIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_external_launch"
+                    app:tint="@color/ws_primary_fg" />
+
+                <TextView
+                    android:id="@+id/primaryActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:text="@string/action_open_tailscale"
+                    android:textColor="@color/ws_primary_fg"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- Nút hành động phụ (48dp, cách 12dp) -->
+            <LinearLayout
+                android:id="@+id/secondaryActionButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_btn_secondary"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp">
+
+                <ImageView
+                    android:id="@+id/secondaryActionIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_refresh"
+                    app:tint="@color/ws_text" />
+
+                <TextView
+                    android:id="@+id/secondaryActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/plus_jakarta_sans_semibold"
+                    android:text="@string/action_retry_connect"
+                    android:textColor="@color/ws_text"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Liên kết đổi địa chỉ máy chủ (vùng chạm tối thiểu 48dp) -->
+            <TextView
+                android:id="@+id/changeServerUrlButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/plus_jakarta_sans_semibold"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/action_change_server"
+                android:textColor="@color/ws_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

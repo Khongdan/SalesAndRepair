@@ -18,7 +18,10 @@ import {
   SunIcon,
   MoonIcon,
   StoreIcon,
+  SmartphoneIcon,
 } from '../../components/ui/Icons.jsx';
+
+const ANDROID_APK_RELEASE_URL = 'https://github.com/Khongdan/SalesAndRepair/releases/latest';
 
 function formatCompactMoney(n) {
   const num = Number(n || 0);
@@ -37,6 +40,7 @@ function formatCompactMoney(n) {
 function More() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const isInsideAndroidApp = typeof window !== 'undefined' && Boolean(window.AndroidHost);
   const [store, setStore] = useState(null);
   const [summary, setSummary] = useState(null);
 
@@ -290,6 +294,26 @@ function More() {
                 <span className="more-switch-thumb" />
               </span>
             </button>
+
+            {/* Nơi tải app Android APK từ GitHub Releases (tự ẩn khi đang mở trong app Android) */}
+            {!isInsideAndroidApp && (
+              <a
+                href={ANDROID_APK_RELEASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="more-menu-row"
+                style={{ textDecoration: 'none', color: 'inherit' }}
+              >
+                <span className="more-icon-tile tone-primary">
+                  <SmartphoneIcon size={19} />
+                </span>
+                <span className="more-menu-copy">
+                  <strong>Ứng dụng Android (APK)</strong>
+                  <span>Tải bản mới nhất trên GitHub Releases · cần bật Tailscale VPN</span>
+                </span>
+                <ChevronRightIcon size={17} className="more-row-chevron" />
+              </a>
+            )}
           </div>
         </section>
       </div>

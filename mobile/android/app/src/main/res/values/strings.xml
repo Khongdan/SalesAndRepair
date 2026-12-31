@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sales &amp; Repair</string>
+    <string name="brand_subtitle">Quản lý bán hàng &amp; sửa chữa</string>
+
+    <!-- Trạng thái CHECKING -->
+    <string name="gate_checking_badge">ĐANG KIỂM TRA KẾT NỐI</string>
+    <string name="gate_checking_title">Đang kết nối tới cửa hàng…</string>
+    <string name="gate_checking_desc">Đang kiểm tra mạng riêng Tailscale và trạng thái máy chủ.</string>
+
+    <!-- Trạng thái TAILSCALE_OFF (Giọng văn A) -->
+    <string name="gate_tailscale_badge">TAILSCALE ĐANG TẮT</string>
+    <string name="gate_tailscale_title">Cần bật Tailscale VPN</string>
+    <string name="gate_tailscale_desc">Bật mạng riêng Tailscale để kết nối an toàn tới máy chủ cửa hàng.</string>
+
+    <!-- Trạng thái NO_INTERNET (Giọng văn A) -->
+    <string name="gate_offline_badge">KHÔNG CÓ MẠNG</string>
+    <string name="gate_offline_title">Không có kết nối mạng</string>
+    <string name="gate_offline_desc">Kiểm tra lại Wi-Fi hoặc dữ liệu di động rồi bật Tailscale để tiếp tục.</string>
+
+    <!-- Trạng thái SERVER_STARTING (HTTP 503) -->
+    <string name="gate_starting_badge">MÁY CHỦ ĐANG KHỞI ĐỘNG</string>
+    <string name="gate_starting_title">Máy chủ đang khởi động</string>
+    <string name="gate_starting_desc">Kết nối Tailscale đã sẵn sàng, đang chờ cơ sở dữ liệu cửa hàng hoạt động lại.</string>
+
+    <!-- Trạng thái SERVER_UNREACHABLE (Giọng văn A) -->
+    <string name="gate_unreachable_badge">KHÔNG THẤY MÁY CHỦ</string>
+    <string name="gate_unreachable_title">Chưa thấy máy chủ cửa hàng</string>
+    <string name="gate_unreachable_desc">Tailscale đã bật, nhưng máy chủ có thể đang tắt hoặc đang khởi động lại.</string>
+
+    <!-- Hành động chính & phụ -->
+    <string name="action_open_tailscale">Mở Tailscale</string>
+    <string name="action_install_tailscale">Cài Tailscale</string>
+    <string name="action_retry_connect">Thử kết nối lại</string>
+    <string name="action_open_network_settings">Mở cài đặt mạng</string>
+    <string name="action_change_server">Đổi địa chỉ máy chủ</string>
+
+    <!-- Chẩn đoán -->
+    <string name="diag_server_label">Máy chủ</string>
+    <string name="diag_network_label">Trạng thái mạng</string>
+    <string name="diag_vpn_on">Đã bật</string>
+    <string name="diag_vpn_off">Đang tắt</string>
+    <string name="diag_format">Mạng: %1$s · VPN: %2$s</string>
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_cellular">4G/5G</string>
+    <string name="transport_other">Khác</string>
+    <string name="transport_none">Không có</string>
+
+    <!-- Banner nổi mất kết nối giữa phiên -->
+    <string name="floating_tailscale_lost">Mất kết nối Tailscale VPN</string>
+    <string name="floating_server_lost">Tạm mất kết nối tới máy chủ</string>
+    <string name="floating_action_retry">Thử lại</string>
+
+    <!-- Bottom Sheet đổi URL máy chủ -->
+    <string name="server_sheet_title">Địa chỉ máy chủ cửa hàng</string>
+    <string name="server_sheet_desc">Mặc định dùng tên miền HTTPS qua Tailscale. Thay đổi sẽ được lưu riêng trên máy này.</string>
+    <string name="server_sheet_hint">https://shop-khongdan.duckdns.org</string>
+    <string name="server_sheet_save">Lưu &amp; Kiểm tra lại</string>
+    <string name="server_sheet_reset">Khôi phục mặc định</string>
+    <string name="server_sheet_cleartext_note">Lưu ý: Kết nối HTTP không mã hóa chỉ dùng cho kiểm thử LAN và không hỗ trợ camera quét mã.</string>
+
+    <!-- Toast & Thông báo khác -->
+    <string name="toast_back_to_exit">Nhấn lại lần nữa để thoát</string>
+    <string name="toast_camera_denied">Cần cấp quyền máy ảnh để quét mã vạch hoặc chụp ảnh.</string>
+    <string name="toast_download_saved">Đã lưu tệp vào Tải xuống: %1$s</string>
+    <string name="toast_download_failed">Không thể lưu tệp tải xuống.</string>
+    <string name="action_open_file">Mở tệp</string>
+    <string name="toast_no_app_for_link">Không tìm thấy ứng dụng hỗ trợ mở liên kết này.</string>
+    <string name="print_default_job_name">HoaDon_SalesAndRepair</string>
+</resources>

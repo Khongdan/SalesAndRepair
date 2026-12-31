@@ -72,3 +72,41 @@ docker compose --profile duckdns up -d --build
 docker compose logs -f app
 docker compose down
 ```
+
+---
+
+## Ứng dụng điện thoại (Android APK & iPhone Web)
+
+Hệ thống dùng chung máy chủ HTTPS nội bộ qua **Tailscale VPN** (`https://shop-khongdan.duckdns.org`):
+
+### Android — Tải file APK trực tiếp trên GitHub
+- **Tải trực tiếp bản APK mới nhất:** [`SalesAndRepair-android.apk`](https://github.com/Khongdan/SalesAndRepair/releases/latest/download/SalesAndRepair-android.apk)
+- **Trang tất cả các bản phát hành (kèm mã kiểm tra SHA-256):** [GitHub Releases](https://github.com/Khongdan/SalesAndRepair/releases/latest)
+
+**Cách dùng:**
+1. Cài đặt **Tailscale** trên điện thoại Android và đăng nhập vào mạng Tailscale của cửa hàng.
+2. Cài file `SalesAndRepair-android.apk` vừa tải về (hỗ trợ Android 8.0+).
+3. Mở **Sales & Repair**:
+   - Nếu quên bật Tailscale, ứng dụng tự phát hiện ngay và hiện màn hình **"Cần bật Tailscale VPN"** kèm nút **Mở Tailscale** 1 chạm.
+   - Bật VPN xong quay lại app, ứng dụng tự động kết nối và vào thẳng giao diện cửa hàng.
+   - Có thể đổi địa chỉ máy chủ ngay ở đáy màn hình Cổng kết nối mà không cần build lại APK.
+
+**Tự động đóng gói APK trên GitHub Actions:**
+- Workflow [`.github/workflows/build-android-apk.yml`](.github/workflows/build-android-apk.yml) tự chạy unit test, build APK và cập nhật mục **Releases** mỗi khi đẩy mã nguồn mới trong `mobile/android/**`, tạo tag `android-v*`, hoặc bấm **Run workflow** thủ công trên GitHub.
+- Để các bản phát hành mới cài đè trực tiếp lên app cũ không cần gỡ cài đặt, thêm 4 GitHub Repository Secrets (chỉ làm 1 lần): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+**Build APK ngay trên máy Windows (không ghi dữ liệu lên ổ `C:`):**
+```powershell
+# Chạy unit test Kotlin
+.\scripts\build-android.ps1 -Task testDebugUnitTest
+
+# Build bản debug APK (xuất ra mobile\android\dist\SalesAndRepair-android-debug.apk)
+.\scripts\build-android.ps1 -Task assembleDebug
+
+# Build bản release APK (có thể thêm -AllowDebugSigningForRelease khi chưa gắn keystore riêng)
+.\scripts\build-android.ps1 -Task assembleRelease -AllowDebugSigningForRelease
+```
+
+### iPhone (iOS) — Dùng web toàn màn hình (PWA)
+1. Bật **Tailscale VPN** trên iPhone, mở Safari truy cập `https://shop-khongdan.duckdns.org`.
+2. Bấm nút **Chia sẻ (Share)** → **Thêm vào Màn hình chính (Add to Home Screen)** để ghim biểu tượng **Sales & Repair** và chạy toàn màn hình không thanh địa chỉ.

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LAYER 1: PRIMITIVE TOKENS (Workshop Studio) -->
+    <color name="p_obsidian_950">#080C12</color>
+    <color name="p_obsidian_900">#0D131D</color>
+    <color name="p_obsidian_850">#111824</color>
+    <color name="p_obsidian_800">#172131</color>
+
+    <color name="p_slate_50">#F8FAFC</color>
+    <color name="p_slate_100">#F1F5F9</color>
+    <color name="p_slate_200">#E2E8F0</color>
+    <color name="p_slate_300">#CBD5E1</color>
+    <color name="p_slate_500">#64748B</color>
+    <color name="p_slate_600">#475569</color>
+    <color name="p_slate_700">#334155</color>
+    <color name="p_slate_900">#0F172A</color>
+
+    <color name="p_teal_400">#2DD4BF</color>
+    <color name="p_teal_500">#14B8A6</color>
+    <color name="p_teal_600">#0D9488</color>
+    <color name="p_teal_700">#0F766E</color>
+
+    <color name="p_amber_400">#FBBF24</color>
+    <color name="p_amber_500">#F59E0B</color>
+    <color name="p_amber_600">#D97706</color>
+    <color name="p_amber_700">#B45309</color>
+
+    <color name="p_rose_400">#F87171</color>
+    <color name="p_rose_600">#DC2626</color>
+    <color name="p_rose_700">#B91C1C</color>
+
+    <!-- LAYER 2 & 3: SEMANTIC + COMPONENT TOKENS (LIGHT — CRISP STUDIO PORCELAIN) -->
+    <color name="ws_bg">@color/p_slate_100</color>
+    <color name="ws_bg_subtle">@color/p_slate_50</color>
+    <color name="ws_surface">#FFFFFF</color>
+    <color name="ws_surface_2">@color/p_slate_50</color>
+    <color name="ws_border">@color/p_slate_200</color>
+    <color name="ws_border_strong">@color/p_slate_300</color>
+
+    <color name="ws_text">@color/p_slate_900</color>
+    <color name="ws_text_secondary">@color/p_slate_700</color>
+    <color name="ws_muted">@color/p_slate_600</color>
+
+    <color name="ws_primary">@color/p_teal_600</color>
+    <color name="ws_primary_dark">@color/p_teal_700</color>
+    <color name="ws_primary_fg">#FFFFFF</color>
+    <color name="ws_primary_soft">#1C0D9488</color>
+    <color name="ws_primary_border">#4D0D9488</color>
+
+    <color name="ws_warning">@color/p_amber_700</color>
+    <color name="ws_warning_soft">#1CD97706</color>
+    <color name="ws_warning_border">#47D97706</color>
+
+    <color name="ws_danger">@color/p_rose_700</color>
+    <color name="ws_danger_soft">#17B91C1C</color>
+    <color name="ws_danger_border">#42B91C1C</color>
+
+    <color name="ws_banner_grid">#0A0F172A</color>
+    <color name="ws_banner_glow_primary">#210D9488</color>
+    <color name="ws_banner_glow_warning">#1ED97706</color>
+    <color name="ws_banner_glow_danger">#1BB91C1C</color>
+
+    <color name="ws_floating_banner_bg">#F7FFFFFF</color>
+    <color name="ws_splash_bg">@color/p_slate_100</color>
+</resources>

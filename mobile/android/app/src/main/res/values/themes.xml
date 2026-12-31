@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SalesAndRepair" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ws_primary</item>
+        <item name="colorOnPrimary">@color/ws_primary_fg</item>
+        <item name="colorSurface">@color/ws_surface</item>
+        <item name="colorOnSurface">@color/ws_text</item>
+        <item name="android:colorBackground">@color/ws_bg</item>
+        <item name="android:windowBackground">@color/ws_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.SalesAndRepair.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ws_splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_brand</item>
+        <item name="postSplashScreenTheme">@style/Theme.SalesAndRepair</item>
+    </style>
+</resources>
