@@ -1036,7 +1036,7 @@ button, input, select, textarea, optgroup {
   align-items: center;
 }
 
-.search-input-wrap .ui-icon {
+.search-input-wrap > .ui-icon {
   position: absolute;
   left: 13px;
   color: var(--color-muted);
@@ -2500,9 +2500,9 @@ button, input, select, textarea, optgroup {
 /* =====================================================================
    POS (SALES) PAGE — UNIFIED WORKSPACE (NO DUPLICATED BANNERS/PANELS)
    ===================================================================== */
-.pos-workspace {
+.panel.pos-workspace {
   padding: 0;
-  overflow: visible;
+  overflow: clip;
 }
 
 .pos-toolbar-section {
@@ -2531,6 +2531,10 @@ button, input, select, textarea, optgroup {
 .pos-remote-inline.is-connected {
   border-color: var(--color-success-border);
   background: var(--color-success-soft);
+}
+
+.pos-remote-inline.is-connected .remote-status-dot {
+  background: var(--color-success);
 }
 
 .pos-remote-inline.is-waiting {
@@ -2579,9 +2583,12 @@ button, input, select, textarea, optgroup {
 
 .pos-search-clear {
   position: absolute;
+  top: 50%;
   right: 8px;
+  transform: translateY(-50%);
   width: 28px;
   height: 28px;
+  padding: 0;
   border-radius: 8px;
   border: none;
   background: var(--color-surface-2);
@@ -2703,13 +2710,44 @@ button, input, select, textarea, optgroup {
 
 .pos-workspace-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 376px);
+  align-items: stretch;
 }
 
 .pos-cart-pane {
   padding: 18px 20px 20px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pos-cart-table-wrap {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.pos-cart-table th,
+.pos-cart-table td {
+  padding: 10px 8px;
+  vertical-align: middle;
+}
+
+.pos-cart-table th:first-child,
+.pos-cart-table td:first-child {
+  padding-left: 12px;
+  min-width: 148px;
+}
+
+.pos-cart-table th:last-child,
+.pos-cart-table td:last-child {
+  padding-right: 10px;
+  width: 40px;
+}
+
+.pos-cart-table td.num,
+.pos-cart-table th.num {
+  white-space: nowrap;
 }
 
 .pos-checkout-pane {
@@ -2717,8 +2755,42 @@ button, input, select, textarea, optgroup {
   border-left: 1px solid var(--color-border);
   background: var(--color-bg-subtle);
   border-radius: 0 0 var(--radius-lg) 0;
+  min-width: 0;
+}
+
+.pos-checkout-sticky {
   position: sticky;
   top: calc(var(--header-height) + 12px);
+}
+
+.pos-checkout-pane .pay-method-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pos-checkout-pane .pay-method-toggle button {
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 54px;
+  padding: 8px 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pos-checkout-pane .pos-total {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+
+.pos-checkout-btn:disabled {
+  background: var(--color-surface-2);
+  border-color: var(--color-border-strong);
+  color: var(--color-muted);
+  opacity: 1;
+  box-shadow: none;
 }
 
 .pos-pane-header {
@@ -4289,10 +4361,13 @@ button, input, select, textarea, optgroup {
   }
 
   .pos-checkout-pane {
-    position: static;
     border-left: none;
     border-top: 1px solid var(--color-border);
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .pos-checkout-sticky {
+    position: static;
   }
 
   .header-quick-actions {
@@ -4666,6 +4741,17 @@ button, input, select, textarea, optgroup {
   .panel {
     padding: 14px;
     border-radius: 14px;
+  }
+
+  .panel.pos-workspace {
+    padding: 0;
+    border-radius: 14px;
+  }
+
+  .pos-cart-table-wrap {
+    border: none;
+    border-radius: 0;
+    background: transparent;
   }
 
   .panel-header {

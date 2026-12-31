@@ -140,7 +140,7 @@ function ScanCommandPanel({
             type="text"
             enterKeyHint="search"
             className="pos-search pos-command-input"
-            placeholder="Quét mã vạch (USB/QR) rồi Enter, hoặc gõ tên tìm hàng..."
+            placeholder="Quét mã vạch hoặc tìm sản phẩm..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -427,81 +427,83 @@ function CartPanel({
             </div>
           </div>
         ) : (
-          <table className="data-table responsive-cards pos-cart-table">
-            <thead>
-              <tr>
-                <th>Sản phẩm</th>
-                <th>SL</th>
-                <th className="num">Thành tiền</th>
-                <th>BH (th)</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {cart.map((line) => (
-                <tr key={line.ProductID}>
-                  <td data-label="Sản phẩm" data-card-primary="true">
-                    <div className="order-item-name">{line.ProductName}</div>
-                    <div className="order-item-code">
-                      {money(line.SalePrice)}
-                      {Number(line.warrantyMonths) > 0
-                        ? <span className="cart-warranty-tag is-on"> · Tự BH {line.warrantyMonths} th</span>
-                        : <span className="cart-warranty-tag"> · Không BH</span>}
-                    </div>
-                  </td>
-                  <td data-label="Số lượng">
-                    <div className="qty-stepper">
-                      <button
-                        type="button"
-                        aria-label="Giảm số lượng"
-                        onClick={() => updateQuantity(line.ProductID, line.quantity - 1)}
-                      >
-                        <MinusIcon size={12} />
-                      </button>
+          <div className="table-wrap pos-cart-table-wrap">
+            <table className="data-table responsive-cards pos-cart-table">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>SL</th>
+                  <th className="num">Thành tiền</th>
+                  <th>BH (th)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {cart.map((line) => (
+                  <tr key={line.ProductID}>
+                    <td data-label="Sản phẩm" data-card-primary="true">
+                      <div className="order-item-name">{line.ProductName}</div>
+                      <div className="order-item-code">
+                        {money(line.SalePrice)}
+                        {Number(line.warrantyMonths) > 0
+                          ? <span className="cart-warranty-tag is-on"> · Tự BH {line.warrantyMonths} th</span>
+                          : <span className="cart-warranty-tag"> · Không BH</span>}
+                      </div>
+                    </td>
+                    <td data-label="Số lượng">
+                      <div className="qty-stepper">
+                        <button
+                          type="button"
+                          aria-label="Giảm số lượng"
+                          onClick={() => updateQuantity(line.ProductID, line.quantity - 1)}
+                        >
+                          <MinusIcon size={12} />
+                        </button>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min="1"
+                          max={line.Quantity}
+                          value={line.quantity}
+                          onChange={(e) => updateQuantity(line.ProductID, Number(e.target.value))}
+                        />
+                        <button
+                          type="button"
+                          aria-label="Tăng số lượng"
+                          onClick={() => updateQuantity(line.ProductID, line.quantity + 1)}
+                        >
+                          <PlusIcon size={12} />
+                        </button>
+                      </div>
+                    </td>
+                    <td data-label="Thành tiền" className="num"><strong>{money(line.quantity * line.SalePrice)}</strong></td>
+                    <td data-label="Bảo hành (tháng)">
                       <input
                         type="number"
                         inputMode="numeric"
-                        min="1"
-                        max={line.Quantity}
-                        value={line.quantity}
-                        onChange={(e) => updateQuantity(line.ProductID, Number(e.target.value))}
+                        min="0"
+                        title="Số tháng bảo hành (0 = không bảo hành)"
+                        value={line.warrantyMonths || 0}
+                        onChange={(e) => updateWarranty(line.ProductID, e.target.value)}
+                        className="pos-warranty-input"
                       />
+                    </td>
+                    <td className="table-actions">
                       <button
                         type="button"
-                        aria-label="Tăng số lượng"
-                        onClick={() => updateQuantity(line.ProductID, line.quantity + 1)}
+                        className="btn-link btn-link-danger"
+                        aria-label="Xóa khỏi giỏ"
+                        onClick={() => removeLine(line.ProductID)}
                       >
-                        <PlusIcon size={12} />
+                        <TrashIcon size={15} />
+                        <span className="mobile-only-inline">Xóa</span>
                       </button>
-                    </div>
-                  </td>
-                  <td data-label="Thành tiền" className="num"><strong>{money(line.quantity * line.SalePrice)}</strong></td>
-                  <td data-label="Bảo hành (tháng)">
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min="0"
-                      title="Số tháng bảo hành (0 = không bảo hành)"
-                      value={line.warrantyMonths || 0}
-                      onChange={(e) => updateWarranty(line.ProductID, e.target.value)}
-                      className="pos-warranty-input"
-                    />
-                  </td>
-                  <td className="table-actions">
-                    <button
-                      type="button"
-                      className="btn-link btn-link-danger"
-                      aria-label="Xóa khỏi giỏ"
-                      onClick={() => removeLine(line.ProductID)}
-                    >
-                      <TrashIcon size={15} />
-                      <span className="mobile-only-inline">Xóa</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {showWalkInWarrantyWarning && (
@@ -545,7 +547,8 @@ function CartPanel({
       </div>
 
       <div className="pos-checkout-pane">
-        <div className="entity-form">
+        <div className="pos-checkout-sticky">
+          <div className="entity-form">
           <div className="form-row">
             <label>
               Khách hàng
@@ -650,6 +653,7 @@ function CartPanel({
               ? <><CheckIcon size={17} /> Đã nhận chuyển khoản — Thanh toán</>
               : <><CheckIcon size={17} /> {warrantyItemCount > 0 ? 'Thanh toán & kích hoạt bảo hành' : 'Thanh toán đơn hàng'}</>)}
         </button>
+        </div>
       </div>
     </div>
   );
@@ -1240,41 +1244,43 @@ function Sales() {
         {recentLoading && <StateBanner type="loading" />}
         {!recentLoading && recentOrders.length === 0 && <StateBanner type="empty" />}
         {!recentLoading && recentOrders.length > 0 && (
-          <table className="data-table responsive-cards">
-            <thead>
-              <tr>
-                <th>Mã đơn</th>
-                <th>Khách hàng</th>
-                <th>Ngày bán</th>
-                <th className="num">Thành tiền</th>
-                <th>Thanh toán</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentOrders.map((o) => {
-                const remaining = Number(o.FinalAmount) - Number(o.PaidAmount || 0);
-                return (
-                  <tr key={o.SalesOrderID}>
-                    <td data-label="Mã đơn"><span className="code-pill">{o.SalesOrderCode}</span></td>
-                    <td data-label="Khách hàng" data-card-primary="true"><strong>{o.CustomerName || 'Khách vãng lai'}</strong></td>
-                    <td data-label="Ngày bán">{new Date(o.OrderDate).toLocaleString('vi-VN')}</td>
-                    <td data-label="Thành tiền" className="num"><strong>{money(o.FinalAmount)}</strong></td>
-                    <td data-label="Thanh toán">
-                      {remaining > 0
-                        ? <span className="badge badge-dot badge-danger">Nợ {money(remaining)}</span>
-                        : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
-                    </td>
-                    <td className="table-actions">
-                      <button type="button" className="btn-link" onClick={() => setViewingOrderId(o.SalesOrderID)}>
-                        Chi tiết
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table className="data-table responsive-cards">
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Khách hàng</th>
+                  <th>Ngày bán</th>
+                  <th className="num">Thành tiền</th>
+                  <th>Thanh toán</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentOrders.map((o) => {
+                  const remaining = Number(o.FinalAmount) - Number(o.PaidAmount || 0);
+                  return (
+                    <tr key={o.SalesOrderID}>
+                      <td data-label="Mã đơn"><span className="code-pill">{o.SalesOrderCode}</span></td>
+                      <td data-label="Khách hàng" data-card-primary="true"><strong>{o.CustomerName || 'Khách vãng lai'}</strong></td>
+                      <td data-label="Ngày bán">{new Date(o.OrderDate).toLocaleString('vi-VN')}</td>
+                      <td data-label="Thành tiền" className="num"><strong>{money(o.FinalAmount)}</strong></td>
+                      <td data-label="Thanh toán">
+                        {remaining > 0
+                          ? <span className="badge badge-dot badge-danger">Nợ {money(remaining)}</span>
+                          : <span className="badge badge-dot badge-success">Đã trả đủ</span>}
+                      </td>
+                      <td className="table-actions">
+                        <button type="button" className="btn-link" onClick={() => setViewingOrderId(o.SalesOrderID)}>
+                          Chi tiết
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
