@@ -57,7 +57,9 @@ function ScanCommandPanel({
   onScanCode,
   onOpenCamera,
   onOpenRemote,
+  onStopRemote,
   remoteActive,
+  remoteModalOpen,
   remotePhoneCount,
   remoteScanCount,
   refreshKey,
@@ -129,20 +131,30 @@ function ScanCommandPanel({
   };
 
   return (
-    <section className="studio-banner pos-scan-banner" aria-label="Quét mã và chọn sản phẩm">
-      <div className="pos-scan-banner-top">
-        <div className="pos-scan-banner-copy">
-          <div className="studio-eyebrow">
-            <span className={`studio-eyebrow-dot ${remotePhoneCount > 0 ? 'is-live' : ''}`} />
-            <span>BÁN HÀNG NHANH · SCAN-FIRST</span>
-            {remotePhoneCount > 0 && (
-              <span className="studio-eyebrow-pill">ĐT đang kết nối ({remoteScanCount} lượt)</span>
-            )}
-          </div>
-          <h1>Quầy bán hàng (POS)</h1>
-          <p className="pos-scan-banner-sub">
-            Lia camera hoặc dùng súng quét để thêm hàng tức thì — mở danh sách thủ công khi gặp hàng chưa có mã.
-          </p>
+    <div className="pos-toolbar-section" aria-label="Quét mã và chọn sản phẩm">
+      <div className="pos-command-row">
+        <div className="search-input-wrap pos-command-input-wrap">
+          <BarcodeIcon size={17} />
+          <input
+            ref={searchInputRef}
+            type="text"
+            enterKeyHint="search"
+            className="pos-search pos-command-input"
+            placeholder="Quét mã vạch (USB/QR) rồi Enter, hoặc gõ tên tìm hàng..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
+          {search && (
+            <button
+              type="button"
+              className="pos-search-clear"
+              onClick={handleClearSearch}
+              aria-label="Xóa từ khóa tìm kiếm"
+            >
+              <CloseIcon size={14} />
+            </button>
+          )}
         </div>
 
         <div className="pos-scan-cta-group">
@@ -164,47 +176,46 @@ function ScanCommandPanel({
             <SmartphoneIcon size={16} />
             <span>{remotePhoneCount > 0 ? `ĐT quét (${remotePhoneCount})` : 'ĐT quét'}</span>
           </button>
+          <button
+            type="button"
+            className={`pos-manual-toggle ${manualOpen ? 'is-open' : ''}`}
+            aria-expanded={manualOpen}
+            aria-controls="pos-manual-picker-drawer"
+            onClick={() => setManualOpen((v) => !v)}
+          >
+            <ProductsIcon size={16} />
+            <span>{manualOpen ? 'Thu gọn' : 'Chọn thủ công'}</span>
+            {totalAvailable > 0 && <span className="pos-manual-count">{totalAvailable}</span>}
+            <ChevronDownIcon size={15} className="pos-manual-chevron" />
+          </button>
         </div>
       </div>
 
-      <div className="pos-command-row">
-        <div className="search-input-wrap pos-command-input-wrap">
-          <BarcodeIcon size={17} />
-          <input
-            ref={searchInputRef}
-            type="text"
-            enterKeyHint="search"
-            className="pos-search pos-command-input"
-            placeholder="Quét mã vạch (USB/QR) rồi Enter, hoặc gõ tên tìm hàng không mã..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-          {search && (
+      {remoteActive && !remoteModalOpen && (
+        <div className={`pos-remote-inline ${remotePhoneCount > 0 ? 'is-connected' : 'is-waiting'}`}>
+          <div className="remote-active-info">
+            <span className="remote-status-dot" />
+            <SmartphoneIcon size={15} />
+            <span>
+              {remotePhoneCount > 0
+                ? <><strong>Điện thoại quét đang kết nối</strong> ({remotePhoneCount} máy · {remoteScanCount} lượt)</>
+                : <><strong>Đang chờ điện thoại</strong> quét mã ghép đôi</>}
+            </span>
+          </div>
+          <div className="remote-active-actions">
+            <button type="button" className="btn-secondary btn-sm" onClick={onOpenRemote}>
+              Hiện mã QR
+            </button>
             <button
               type="button"
-              className="pos-search-clear"
-              onClick={handleClearSearch}
-              aria-label="Xóa từ khóa tìm kiếm"
+              className="btn-link btn-link-danger"
+              onClick={onStopRemote}
             >
-              <CloseIcon size={14} />
+              Ngắt
             </button>
-          )}
+          </div>
         </div>
-
-        <button
-          type="button"
-          className={`pos-manual-toggle ${manualOpen ? 'is-open' : ''}`}
-          aria-expanded={manualOpen}
-          aria-controls="pos-manual-picker-drawer"
-          onClick={() => setManualOpen((v) => !v)}
-        >
-          <ProductsIcon size={16} />
-          <span>{manualOpen ? 'Thu gọn danh sách' : 'Chọn thủ công'}</span>
-          {totalAvailable > 0 && <span className="pos-manual-count">{totalAvailable}</span>}
-          <ChevronDownIcon size={16} className="pos-manual-chevron" />
-        </button>
-      </div>
+      )}
 
       {manualOpen && (
         <div id="pos-manual-picker-drawer" className="pos-manual-drawer">
@@ -213,17 +224,10 @@ function ScanCommandPanel({
               <strong>
                 {search.trim()
                   ? `Kết quả tìm "${search.trim()}" (${results.length})`
-                  : `Danh sách sản phẩm không cần quét mã (${results.length})`}
+                  : `Danh sách sản phẩm (${results.length})`}
               </strong>
-              <span>Chạm &quot;+ Thêm&quot; để đưa nhanh vào giỏ hàng</span>
+              <span>Chạm &quot;+ Thêm&quot; để đưa vào giỏ hàng</span>
             </div>
-            <button
-              type="button"
-              className="btn-link pos-manual-collapse-link"
-              onClick={() => setManualOpen(false)}
-            >
-              Thu gọn
-            </button>
           </div>
 
           {loading && <StateBanner type="loading" />}
@@ -266,7 +270,7 @@ function ScanCommandPanel({
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -276,8 +280,6 @@ function CartPanel({
   onCheckout,
   checkingOut,
   onToast,
-  onOpenCamera,
-  onOpenManualPicker,
 }) {
   const [customers, setCustomers] = useState([]);
   const [customerId, setCustomerId] = useState('');
@@ -388,38 +390,40 @@ function CartPanel({
   const totalItemsQty = cart.reduce((s, l) => s + l.quantity, 0);
 
   return (
-    <div id="pos-cart-section" className="pos-checkout-layout">
-      <div className="panel pos-cart-panel">
-        <div className="panel-header">
-          <h2><SalesIcon size={17} /> Giỏ hàng</h2>
+    <div id="pos-cart-section" className="pos-workspace-body">
+      <div className="pos-cart-pane">
+        <div className="pos-pane-header">
+          <div className="pos-pane-title">
+            <SalesIcon size={16} />
+            <h2>Giỏ hàng</h2>
+            <span className="order-count">{totalItemsQty}</span>
+          </div>
           <div className="pos-panel-actions">
             {warrantyItemCount > 0 && (
               <span className="badge badge-primary" title="Sẽ tự động kích hoạt bảo hành khi thanh toán">
-                <WarrantyIcon size={12} /> {warrantyItemCount} món tự kích hoạt BH
+                <WarrantyIcon size={12} /> {warrantyItemCount} món BH
               </span>
             )}
-            <span className="order-count">{totalItemsQty}</span>
+            {cart.length > 0 && (
+              <button
+                type="button"
+                className="btn-link btn-link-danger"
+                onClick={() => setCart([])}
+              >
+                Xóa giỏ
+              </button>
+            )}
           </div>
         </div>
 
         {cart.length === 0 ? (
-          <div className="pos-cart-empty">
-            <div className="pos-cart-empty-icon">
-              <BarcodeIcon size={24} />
-            </div>
-            <h3>Sẵn sàng quét sản phẩm</h3>
-            <p>
-              Quét mã vạch bằng camera, súng quét USB hoặc điện thoại. Với hàng chưa có mã, mở danh sách chọn thủ công.
-            </p>
-            <div className="pos-cart-empty-actions">
-              <button type="button" className="btn-primary btn-sm" onClick={onOpenCamera}>
-                <CameraIcon size={15} />
-                <span>Mở camera quét</span>
-              </button>
-              <button type="button" className="btn-secondary btn-sm" onClick={onOpenManualPicker}>
-                <ProductsIcon size={15} />
-                <span>Chọn thủ công</span>
-              </button>
+          <div className="pos-cart-empty pos-cart-empty-compact">
+            <span className="pos-cart-empty-icon">
+              <BarcodeIcon size={20} />
+            </span>
+            <div className="pos-cart-empty-copy">
+              <strong>Giỏ hàng đang trống</strong>
+              <span>Quét mã vạch, mở camera hoặc chọn thủ công ở thanh phía trên để thêm sản phẩm.</span>
             </div>
           </div>
         ) : (
@@ -540,14 +544,7 @@ function CartPanel({
         )}
       </div>
 
-      <div className="panel pos-checkout-panel">
-        <div className="panel-header">
-          <h2><CashIcon size={17} /> Thanh toán đơn</h2>
-          {cart.length > 0 && (
-            <span className="pos-checkout-live-total">{money(finalAmount)}</span>
-          )}
-        </div>
-
+      <div className="pos-checkout-pane">
         <div className="entity-form">
           <div className="form-row">
             <label>
@@ -595,7 +592,7 @@ function CartPanel({
               style={{ width: 'auto' }}
               onChange={(e) => { setAllowDebt(e.target.checked); setPaidInput(''); }}
             />
-            <span>Cho nợ một phần (chỉ áp dụng khi đã chọn khách hàng)</span>
+            <span>Cho nợ một phần (cần chọn khách hàng)</span>
           </label>
 
           {allowDebt && (
@@ -1193,54 +1190,30 @@ function Sales() {
 
   return (
     <div className={manualPickerOpen && cart.length > 0 ? 'pos-has-floating-bar' : ''}>
-      {remoteSessionId && !showRemoteModal && (
-        <div className={`remote-active-bar ${remotePhoneCount > 0 ? 'is-connected' : 'is-waiting'}`}>
-          <div className="remote-active-info">
-            <span className="remote-status-dot" />
-            <SmartphoneIcon size={16} />
-            <span>
-              {remotePhoneCount > 0
-                ? <><strong>Điện thoại quét đang kết nối</strong> ({remotePhoneCount} máy · {remoteScanCount} lượt quét)</>
-                : <><strong>Đang chờ điện thoại</strong> quét mã ghép đôi</>}
-            </span>
-          </div>
-          <div className="remote-active-actions">
-            <button type="button" className="btn-secondary btn-sm" onClick={() => setShowRemoteModal(true)}>
-              Hiện mã QR
-            </button>
-            <button
-              type="button"
-              className="btn-link btn-link-danger"
-              onClick={() => stopRemoteSession(true)}
-            >
-              Ngắt kết nối
-            </button>
-          </div>
-        </div>
-      )}
+      <section className="panel pos-workspace" aria-label="Quầy bán hàng POS">
+        <ScanCommandPanel
+          onAddToCart={(product) => addToCart(product, { showToast: true })}
+          onScanCode={(code) => handleScanLookup(code, { playAudio: true })}
+          onOpenCamera={() => setShowCameraScanner(true)}
+          onOpenRemote={handleOpenRemote}
+          onStopRemote={() => stopRemoteSession(true)}
+          remoteActive={Boolean(remoteSessionId)}
+          remoteModalOpen={showRemoteModal}
+          remotePhoneCount={remotePhoneCount}
+          remoteScanCount={remoteScanCount}
+          refreshKey={productRefreshKey}
+          manualOpen={manualPickerOpen}
+          setManualOpen={setManualPickerOpen}
+        />
 
-      <ScanCommandPanel
-        onAddToCart={(product) => addToCart(product, { showToast: true })}
-        onScanCode={(code) => handleScanLookup(code, { playAudio: true })}
-        onOpenCamera={() => setShowCameraScanner(true)}
-        onOpenRemote={handleOpenRemote}
-        remoteActive={Boolean(remoteSessionId)}
-        remotePhoneCount={remotePhoneCount}
-        remoteScanCount={remoteScanCount}
-        refreshKey={productRefreshKey}
-        manualOpen={manualPickerOpen}
-        setManualOpen={setManualPickerOpen}
-      />
-
-      <CartPanel
-        cart={cart}
-        setCart={setCart}
-        onCheckout={handleCheckout}
-        checkingOut={checkingOut}
-        onToast={setToast}
-        onOpenCamera={() => setShowCameraScanner(true)}
-        onOpenManualPicker={() => setManualPickerOpen(true)}
-      />
+        <CartPanel
+          cart={cart}
+          setCart={setCart}
+          onCheckout={handleCheckout}
+          checkingOut={checkingOut}
+          onToast={setToast}
+        />
+      </section>
 
       {manualPickerOpen && cart.length > 0 && (
         <div className="pos-mobile-cart-bar">
